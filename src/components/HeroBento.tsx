@@ -12,7 +12,7 @@ import { TuxedoCatWidget } from './TuxedoCatWidget';
 
 export const HeroBento: FC = () => {
   return (
-    <section id="hero" className="pt-6 pb-8 sm:pt-10 sm:pb-10">
+    <section id="hero" aria-labelledby="hero-heading" className="pt-6 pb-8 sm:pt-10 sm:pb-10">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Primary Identity & Recruiter Scan Card */}
         <div
@@ -25,7 +25,7 @@ export const HeroBento: FC = () => {
                 <div className="shrink-0 rounded-2xl border border-[var(--theme-border-strong)] bg-[var(--theme-well)] p-1 shadow-[0_3px_0_var(--theme-bevel)]">
                   <img
                     src={profileData.avatarSrc}
-                    alt={`${profileData.name} portrait`}
+                    alt={`${profileData.name} (${profileData.handle}) portrait`}
                     className="h-14 w-14 rounded-xl object-cover sm:h-16 sm:w-16"
                     width={64}
                     height={64}
@@ -34,7 +34,10 @@ export const HeroBento: FC = () => {
                   />
                 </div>
                 <div>
-                  <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--theme-ink-primary)] sm:text-4xl">
+                  <h1
+                    id="hero-heading"
+                    className="font-display text-2xl font-bold tracking-tight text-[var(--theme-ink-primary)] sm:text-4xl"
+                  >
                     {profileData.name}
                   </h1>
                   <p className="mt-0.5 font-mono text-xs font-medium text-[var(--theme-accent-butter)] sm:text-sm">
@@ -147,8 +150,8 @@ export const HeroBento: FC = () => {
                 <a
                   href={profileData.socials.github}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub profile"
+                  rel="me noopener noreferrer"
+                  aria-label="Akbar Dwi Maulana on GitHub (@kuenobaikbanget)"
                   className="keycap init-keycap min-h-[44px] min-w-[44px] p-3 text-[var(--theme-ink-primary)] no-underline sm:min-h-[40px] sm:min-w-[40px] sm:p-2.5"
                   style={{ '--init-delay': '360ms' } as CSSProperties}
                 >
@@ -157,8 +160,8 @@ export const HeroBento: FC = () => {
                 <a
                   href={profileData.socials.linkedin}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
+                  rel="me noopener noreferrer"
+                  aria-label="Akbar Dwi Maulana on LinkedIn"
                   className="keycap init-keycap min-h-[44px] min-w-[44px] p-3 text-[var(--theme-accent-sky)] no-underline sm:min-h-[40px] sm:min-w-[40px] sm:p-2.5"
                   style={{ '--init-delay': '400ms' } as CSSProperties}
                 >

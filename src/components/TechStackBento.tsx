@@ -144,10 +144,12 @@ export const TechStackBento: FC = () => {
   return (
     <section
       id="stack"
+      aria-labelledby="stack-heading"
       ref={ref}
       className={`reveal-block py-8 sm:py-10 ${isVisible ? 'is-visible' : ''}`}
     >
       <SectionHeader
+        id="stack-heading"
         eyebrow="KEYCAP MATRIX"
         title="Tech Toolbox"
         accentColor="mint"

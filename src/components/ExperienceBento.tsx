@@ -10,10 +10,12 @@ export const ExperienceBento: FC = () => {
   return (
     <section
       id="experience"
+      aria-labelledby="experience-heading"
       ref={ref}
       className={`reveal-block py-8 sm:py-10 ${isVisible ? 'is-visible' : ''}`}
     >
       <SectionHeader
+        id="experience-heading"
         eyebrow="TRACK RECORD"
         title="Experience & Education"
         subtitle="Hands-on IT infrastructure, Linux systems, and hardware engineering."

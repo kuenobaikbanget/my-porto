@@ -244,10 +244,12 @@ export const HobbiesBento: FC = () => {
   return (
     <section
       id="hobbies"
+      aria-labelledby="hobbies-heading"
       ref={ref}
       className={`reveal-block py-8 sm:py-10 ${isVisible ? 'is-visible' : ''}`}
     >
       <SectionHeader
+        id="hobbies-heading"
         eyebrow="OFF-DUTY BENCH"
         title="Off-Duty Craft"
         subtitle="Mechanical keyboards, lightweight mice, coffee, and cassettes."

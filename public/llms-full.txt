@@ -1,0 +1,172 @@
+# Akbar Dwi Maulana (kueno) — Full Portfolio Context
+
+> Complete machine-readable reference for Akbar Dwi Maulana (`kueno` / `@kuenobaikbanget`), sourced directly from the canonical portfolio at https://kueno.web.id/.
+
+---
+
+## 1. Identity & Summary
+
+- **Name:** Akbar Dwi Maulana
+- **Handles:** `kueno`, `kuenobaikbanget`
+- **Headline:** 3rd-Year CS Student · IoT, Linux & Systems Builder
+- **Current Role & Availability:** IT Support Intern @ PT Kalapa · Open to Ops/IoT (open to internships, Linux/networking ops, IoT prototyping, and practical software engineering roles)
+- **Location:** Banten / Jakarta, Indonesia
+- **Email:** akbardwi373@gmail.com
+- **Canonical URL:** https://kueno.web.id/
+- **Focus Areas:** IoT & Embedded · Linux & Networking · Web & Mobile
+
+### Bio
+Undergraduate Information Systems student at UPN "Veteran" Jakarta focused on practical hardware, Linux infrastructure, and dependable software. From wiring servo flight actuators and managing Ubuntu/UniFi networks to building self-hosted Go monitoring and offline-first Kotlin apps.
+
+---
+
+## 2. Education
+
+### Universitas Pembangunan Nasional "Veteran" Jakarta (UPN "Veteran" Jakarta)
+- **Degree:** Undergraduate — Information Systems
+- **Period:** July 2024 – Present (3rd-Year Undergraduate)
+- **GPA:** 3.87 / 4.00
+- **Activities & Focus:**
+  - Active in KSM Robotika (Aero-modelling & Embedded Systems)
+  - Focus on IoT hardware, Linux administration, networking, and systems tooling
+
+---
+
+## 3. Work Experience
+
+### IT Support Intern — PT Kalapa Technology Putera
+- **Location:** Jakarta Selatan, Indonesia
+- **Period:** Aug 2026 – Present (Current)
+- **Responsibilities & Achievements:**
+  - Managed and maintained Linux servers running Ubuntu and AlmaLinux.
+  - Configured, monitored, and debugged office network infrastructure using UniFi and Mikrotik.
+  - Maintained employee laptops (hardware diagnostics & OS/software maintenance) and resolved day-to-day IT tickets.
+- **Technologies:** Ubuntu, AlmaLinux, UniFi, Mikrotik
+
+### Internship Student — PT Datasoft Informatika Technologi
+- **Location:** Tangerang Selatan, Indonesia
+- **Period:** Sep 2022 – Nov 2022
+- **Responsibilities & Achievements:**
+  - Diagnosed and resolved desktop PC, printer, and client software issues.
+  - Upgraded SSD storage and RAM on all-in-one PCs to cut boot times and improve daily responsiveness.
+  - Authored clear internal SOP documentation for hardware upgrade procedures.
+- **Areas:** Hardware Upgrade, Troubleshooting, Documentation
+
+---
+
+## 4. Featured Projects (Detailed Specifications)
+
+### SPEC-01 // opspilot
+- **Category:** Systems & AI Ops
+- **Status / Period:** Active Development (Active)
+- **Role:** Creator & Systems Developer
+- **Tagline:** Self-hosted Linux monitoring & evidence-first AI incident investigation
+- **Repository:** https://github.com/kuenobaikbanget/opspilot
+- **Tech Stack:** Go, TypeScript, Linux, Docker
+- **Short Description:** Monitors Linux host metrics and service health locally, gathering deterministic system evidence before running AI-assisted root-cause triage.
+- **Overview & Problem:** Self-hosted Linux debugging often jumps straight to guesswork before collecting concrete machine state. opspilot runs locally to capture deterministic host metrics, service status, and system logs first, giving AI-assisted root-cause triage verified evidence to reason over.
+- **Architecture:**
+  - Go backend collector polling local Linux host metrics and service health
+  - Deterministic evidence snapshot pipeline assembled before AI-assisted triage
+  - TypeScript web interface for reviewing host telemetry and investigation trails
+  - Dockerized setup for repeatable self-hosted deployment and local testing
+- **Key Highlights:**
+  - Self-hosted architecture designed for low-overhead Linux environments
+  - Evidence-first investigation workflow that surfaces concrete logs & metrics first
+  - Containerized setup for repeatable deployment and local testing
+
+### SPEC-02 // FinNote
+- **Category:** Android Mobile
+- **Status / Period:** Shipped (Jun 2026)
+- **Role:** Android Developer
+- **Tagline:** The Quiet Pocket Ledger — calm expense tracker for college students
+- **Repository:** https://github.com/kuenobaikbanget/finnote
+- **Tech Stack:** Kotlin, Android, SQLite, XML Layouts
+- **Short Description:** Lightweight, offline-first Android ledger built to keep daily expense logging fast and distraction-free with a clear monthly budget limit tracker.
+- **Overview & Problem:** Daily expense tracking breaks down when mobile apps demand cloud accounts, heavy syncing, or cluttered multi-step screens. FinNote keeps everything on-device so students can record spending in seconds and watch their monthly budget limit at a glance.
+- **Architecture:**
+  - Offline-first local SQLite persistence with zero external account friction
+  - Native Kotlin Android application structured around crisp XML layouts
+  - Dedicated monthly spending cap indicator calibrated for student budgets
+  - Lightweight single-hand entry flow free of background bloat
+- **Key Highlights:**
+  - Local SQLite persistence with zero account friction or background bloat
+  - Monthly spending cap indicator tailored for student budgets
+  - Clean native XML layouts engineered for snappy single-hand entry
+
+### SPEC-03 // Aero FIK Project
+- **Category:** Embedded & Robotics
+- **Status / Period:** Completed · KSM Robotika (Nov 2025)
+- **Organization:** KSM Robotika · UPN "Veteran" Jakarta (UPNVJ)
+- **Role:** Hardware & Actuation Member
+- **Tagline:** Polyfoam elevator & servo flight-control actuation at KSM Robotika
+- **Tech Stack:** Embedded & IoT, Servo Control, Hardware
+- **Short Description:** Aero-modelling build with the Robotics Student Study Group (KSM Robotika) at UPN "Veteran" Jakarta, translating control inputs into physical surface deflection.
+- **Overview & Problem:** Developed with KSM Robotika at UPN "Veteran" Jakarta to deliver predictable mechanical pitch control on a lightweight aero-modelling airframe, pairing polyfoam surface fabrication with calibrated servo actuation.
+- **Architecture:**
+  - Shaped and hinged polyfoam elevator control surface for lightweight pitch response
+  - Servo actuator coupled through mechanical linkage geometry for clean deflection
+  - Bench calibration of neutral trim, throw limits, and servo power stability
+  - Pre-flight mechanical and electrical checks conducted with the robotics team
+- **Key Highlights:**
+  - Designed and fabricated the polyfoam elevator control surface
+  - Integrated and calibrated servo motor linkage for reliable pitch actuation
+  - Tested mechanical throw, linkage geometry, and power stability pre-flight
+
+---
+
+## 5. Technical Toolbox
+
+### IoT & Hardware (`[HW]`)
+- Arduino (`MCU`)
+- ESP32 (`WIFI`)
+- Sensor Interfacing (`I/O`)
+- PC & Laptop Assembly (`RIG`)
+
+### Linux & Networking (`[SYS]`)
+- Ubuntu (`DEB`)
+- AlmaLinux (`RHEL`)
+- Fedora (`RPM`)
+- CachyOS (`ARCH`)
+- Docker (`CTR`)
+- UniFi (`AP`)
+- Mikrotik (`ROS`)
+- DHCP & DNS (`NET`)
+
+### Dev — Web & Mobile (`[DEV]`)
+- TypeScript (`TS`)
+- Go (`GO`)
+- Kotlin (`KT`)
+- Java (`JVM`)
+- React (`UI`)
+- Tailwind CSS (`CSS`)
+- SQLite (`DB`)
+- PostgreSQL (`PG`)
+- Bun (`JS`)
+
+### Security & Tools (`[SEC]`)
+- Nmap (`SCAN`)
+- Wireshark (`PCAP`)
+- SQLMap (`AUD`)
+- Gobuster (`ENUM`)
+- Git (`VCS`)
+
+---
+
+## 6. Off-Duty Bench (Interests & Craft)
+
+- **Keyboards:** Custom mechanical boards, tactile switches, and custom keycap colorway setups.
+- **Mice:** Lightweight gaming mice, skates, and grip experimentation.
+- **Coffee:** Daily immersion-percolation pour-over brews on a Hario Switch.
+- **Cassettes:** Physical analog tape collecting for off-screen listening.
+
+---
+
+## 7. Contact & Profiles
+
+- **Website:** https://kueno.web.id/
+- **Concise LLM Index:** https://kueno.web.id/llms.txt
+- **Email:** mailto:akbardwi373@gmail.com
+- **GitHub:** https://github.com/kuenobaikbanget
+- **LinkedIn:** https://linkedin.com/in/akbardwimaulana
+- **Instagram:** https://www.instagram.com/_akbardwi/

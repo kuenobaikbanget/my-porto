@@ -16,6 +16,7 @@ const accentDotMap: Record<NonNullable<SectionHeaderProps['accentColor']>, strin
 };
 
 export const SectionHeader: FC<SectionHeaderProps> = ({
+  id,
   eyebrow,
   title,
   subtitle,
@@ -31,7 +32,10 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
           />
           <span>{eyebrow}</span>
         </div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--theme-ink-primary)] sm:text-3xl">
+        <h2
+          id={id}
+          className="font-display text-2xl font-bold tracking-tight text-[var(--theme-ink-primary)] sm:text-3xl"
+        >
           {title}
         </h2>
       </div>
