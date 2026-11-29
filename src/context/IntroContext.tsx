@@ -1,28 +1,39 @@
-import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from 'react';
 import { prefetchAsciiReveal } from '../utils/lazyAsciiReveal';
 import { IntroContext, type IntroPhase } from './introContextDef';
 
-const INTRO_DURATION_MS = 1050;
+const REVEAL_DURATION_MS = 1350;
 
 function getInitialIntroPhase(): IntroPhase {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.intro === 'play') {
-    return 'play';
-  }
+  if (typeof document === 'undefined') return 'done';
+  const state = document.documentElement.dataset.intro;
+  if (state === 'boot') return 'boot';
   return 'done';
 }
 
 export const IntroProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [introPhase, setIntroPhase] = useState<IntroPhase>(getInitialIntroPhase);
 
-  useEffect(() => {
-    if (introPhase !== 'play') return;
+  const finishBoot = useCallback(() => {
+    if (typeof document !== 'undefined') {
+      delete document.documentElement.dataset.boot;
+      document.documentElement.dataset.intro = 'reveal';
+    }
+    setIntroPhase((prev) => (prev === 'boot' ? 'reveal' : prev));
+  }, []);
 
-    prefetchAsciiReveal();
+  useEffect(() => {
+    if (introPhase === 'boot') {
+      prefetchAsciiReveal();
+      return;
+    }
+
+    if (introPhase !== 'reveal') return;
 
     const timer = window.setTimeout(() => {
       document.documentElement.dataset.intro = 'done';
       setIntroPhase('done');
-    }, INTRO_DURATION_MS);
+    }, REVEAL_DURATION_MS);
 
     return () => {
       window.clearTimeout(timer);
@@ -32,9 +43,11 @@ export const IntroProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const contextValue = useMemo(
     () => ({
       introPhase,
-      isIntroActive: introPhase === 'play',
+      isBooting: introPhase === 'boot',
+      isIntroActive: false,
+      finishBoot,
     }),
-    [introPhase],
+    [introPhase, finishBoot],
   );
 
   return <IntroContext.Provider value={contextValue}>{children}</IntroContext.Provider>;

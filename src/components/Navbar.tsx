@@ -69,6 +69,8 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
     return isIntroActive && !prefersReduced ? 0 : null;
   });
   const [logoSnapped, setLogoSnapped] = useState(false);
+  const [isThemeActuating, setIsThemeActuating] = useState(false);
+  const themeActuateTimerRef = useRef<number | null>(null);
   const { theme, toggleTheme } = useTheme();
 
   const { ref: brandHandleRef, reveal: revealHandle } = useLazyAsciiReveal<HTMLSpanElement>({
@@ -254,6 +256,9 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
       if (scrollLockTimerRef.current !== null) {
         window.clearTimeout(scrollLockTimerRef.current);
       }
+      if (themeActuateTimerRef.current !== null) {
+        window.clearTimeout(themeActuateTimerRef.current);
+      }
     };
   }, []);
 
@@ -401,6 +406,18 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
   const handleToggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const hasPointerCoords = event.clientX !== 0 || event.clientY !== 0;
+
+    if (!reducedMotionRef.current) {
+      if (themeActuateTimerRef.current !== null) {
+        window.clearTimeout(themeActuateTimerRef.current);
+      }
+      setIsThemeActuating(true);
+      themeActuateTimerRef.current = window.setTimeout(() => {
+        setIsThemeActuating(false);
+        themeActuateTimerRef.current = null;
+      }, 105);
+    }
+
     toggleTheme({
       x: hasPointerCoords ? event.clientX : rect.left + rect.width / 2,
       y: hasPointerCoords ? event.clientY : rect.top + rect.height / 2,
@@ -458,6 +475,8 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
             <button
               type="button"
               onClick={handleToggleTheme}
+              data-pressed={isThemeActuating ? 'true' : undefined}
+              data-actuating={isThemeActuating ? 'true' : undefined}
               aria-label={isLight ? 'Switch theme to Dark' : 'Switch theme to Light'}
               title={
                 isLight
@@ -468,12 +487,12 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
             >
               {isLight ? (
                 <LuSun
-                  className="h-3.5 w-3.5 text-[var(--theme-accent-butter)]"
+                  className="theme-switch-icon h-3.5 w-3.5 text-[var(--theme-accent-butter)]"
                   aria-hidden="true"
                 />
               ) : (
                 <LuMoon
-                  className="h-3.5 w-3.5 text-[var(--theme-accent-pink)]"
+                  className="theme-switch-icon h-3.5 w-3.5 text-[var(--theme-accent-pink)]"
                   aria-hidden="true"
                 />
               )}

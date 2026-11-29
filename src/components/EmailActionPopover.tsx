@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FC, type FocusEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type FC, type FocusEvent } from 'react';
 import {
   LuCheck,
   LuChevronDown,
@@ -6,6 +6,7 @@ import {
   LuExternalLink,
   LuMail,
 } from 'react-icons/lu';
+import { useHyprPresence } from '../hooks/useHyprPresence';
 
 interface EmailActionPopoverProps {
   email: string;
@@ -28,6 +29,7 @@ export const EmailActionPopover: FC<EmailActionPopoverProps> = ({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const popoverId = useId();
+  const { isMounted, isClosing } = useHyprPresence(isOpen, 160);
 
   useEffect(() => {
     return () => {
@@ -126,6 +128,18 @@ export const EmailActionPopover: FC<EmailActionPopoverProps> = ({
         : 'left-0';
   const placementClasses =
     placement === 'top' ? 'bottom-full pb-2' : 'top-full pt-2';
+  const originClasses =
+    placement === 'top'
+      ? align === 'right-md'
+        ? 'origin-bottom-left md:origin-bottom-right'
+        : align === 'right-mobile'
+          ? 'origin-bottom-right sm:origin-bottom-left'
+          : 'origin-bottom-left'
+      : align === 'right-md'
+        ? 'origin-top-left md:origin-top-right'
+        : align === 'right-mobile'
+          ? 'origin-top-right sm:origin-top-left'
+          : 'origin-top-left';
 
   return (
     <div
@@ -163,13 +177,20 @@ export const EmailActionPopover: FC<EmailActionPopoverProps> = ({
         />
       </button>
 
-      {isOpen ? (
+      {isMounted ? (
         <div
           id={popoverId}
           aria-label="Email options"
-          className={`absolute z-50 w-64 max-w-[calc(100vw-3rem)] ${alignmentClasses} ${placementClasses}`}
+          className={`absolute z-50 w-64 max-w-[calc(100vw-3rem)] ${alignmentClasses} ${placementClasses} ${
+            isClosing ? 'pointer-events-none' : ''
+          }`}
         >
-          <div className="rounded-2xl border border-[var(--theme-border-hover)] bg-[var(--theme-housing)] p-2 shadow-[0_8px_0_var(--theme-bevel),0_14px_28px_var(--theme-popover-shadow)]">
+          <div
+            style={{ '--squash-y': placement === 'top' ? '6px' : '-6px' } as CSSProperties}
+            className={`rounded-2xl border border-[var(--theme-border-hover)] bg-[var(--theme-housing)] p-2 shadow-[0_8px_0_var(--theme-bevel),0_14px_28px_var(--theme-popover-shadow)] ${originClasses} ${
+              isClosing ? 'macos-squash-out' : 'macos-squash-in'
+            }`}
+          >
             <div className="mb-1.5 px-2.5 pt-1 font-mono text-[11px] tracking-wider text-[var(--theme-ink-legend)]">
               {email}
             </div>

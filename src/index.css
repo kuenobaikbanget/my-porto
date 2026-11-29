@@ -161,7 +161,7 @@
   --theme-led-4-glow: 0 0 6px rgba(22, 104, 82, 0.25);
 }
 
-/* View Transitions API — Radial Wipe */
+/* View Transitions API — Directional Radial Wipe */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -176,9 +176,42 @@
   z-index: 2147483646;
 }
 
+/* Prevent 1-frame bright flash before WAAPI clip-path attaches on Dark -> Light */
+html[data-theme-transition="to-light"]::view-transition-new(root) {
+  clip-path: circle(0px at var(--theme-wipe-x, 50%) var(--theme-wipe-y, 50%));
+}
+
+html[data-theme-transition="to-dark"]::view-transition-old(root) {
+  z-index: 2147483646;
+}
+
+html[data-theme-transition="to-dark"]::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Freeze underlying CSS color/shadow transitions during View Transition snapshot capture
+   so the new snapshot renders exact final theme tokens with zero mid-transition repaint cost */
+html[data-theme-transition] *,
+html[data-theme-transition] *::before,
+html[data-theme-transition] *::after {
+  transition-duration: 0s !important;
+}
+
+/* Tactile switch-actuation micro-motion on theme toggle icon */
+.theme-switch-icon {
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), opacity 110ms ease;
+}
+
+.keycap[data-actuating="true"] .theme-switch-icon {
+  transform: rotate(-28deg) scale(0.76);
+  opacity: 0.72;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   body {
@@ -192,6 +225,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   h1,
@@ -208,22 +243,11 @@
     color: var(--theme-selection-ink);
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--theme-canvas);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--theme-border);
-    border-radius: 9999px;
-    border: 2px solid var(--theme-canvas);
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--theme-ink-legend);
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 }
 
@@ -349,6 +373,63 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.35),
       0 1px 0 var(--theme-keycap-butter-bevel);
+  }
+
+  /* 1u Novelty Keycap Filter Tabs & Tooltip */
+  .novelty-keycap {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .novelty-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    z-index: 20;
+    transform: translate3d(-50%, 4px, 0) scale(0.96);
+    padding: 0.32rem 0.55rem;
+    border-radius: 8px;
+    background-color: var(--theme-keycap);
+    border: 1px solid var(--theme-border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--theme-keycap-highlight),
+      0 4px 12px var(--theme-popover-shadow);
+    color: var(--theme-ink-primary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 150ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .novelty-tooltip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    transform: translateX(-50%) rotate(45deg);
+    background-color: var(--theme-keycap);
+    border-right: 1px solid var(--theme-border-strong);
+    border-bottom: 1px solid var(--theme-border-strong);
+  }
+
+  .novelty-keycap:focus-visible .novelty-tooltip {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  @media (hover: hover) {
+    .novelty-keycap:hover .novelty-tooltip {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
   }
 
   /* Scroll reveal animation */
@@ -535,18 +616,22 @@
 
   /* Hero GPA Badge Playful Popup */
   .gpa-popup {
+    --squash-y: -6px;
     opacity: 0;
-    transform: translate3d(0, -6px, 0) scale(0.95);
+    transform: translate3d(0, var(--squash-y), 0) scaleX(0.9) scaleY(0.76);
     transform-origin: top right;
     transition:
-      opacity 160ms ease,
-      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 130ms ease-out,
+      transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .group\/gpa:hover .gpa-popup,
   .group\/gpa:focus-within .gpa-popup {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+    animation:
+      macos-squash-transform 320ms cubic-bezier(0.16, 1.28, 0.3, 1) both,
+      macos-squash-fade 130ms ease-out both;
   }
 
   .gpa-popup-caret {
@@ -745,108 +830,240 @@
   pointer-events: none;
 }
 
-/* Hyprland Workspace Init Choreography */
-@keyframes hypr-init-header {
+/* macOS-style Squash & Stretch Popover */
+@keyframes macos-squash-transform {
   0% {
-    opacity: 0;
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, var(--squash-y, -6px), 0) scaleX(0.88) scaleY(0.72);
   }
   100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
   }
 }
 
-@keyframes hypr-init-tile {
+@keyframes macos-squash-fade {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.965);
   }
   100% {
+    opacity: 1;
+  }
+}
+
+@keyframes macos-squash-out {
+  0% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
-}
-
-@keyframes hypr-init-chip {
-  0% {
+  100% {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, var(--squash-y, -6px), 0) scaleX(0.9) scaleY(0.76);
   }
 }
 
-@keyframes hypr-init-keycap {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes hypr-init-rail {
-  0% {
-    opacity: 0;
-    transform: translate3d(14px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes hypr-logo-snap {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.86);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-html[data-intro="play"] .init-header {
-  animation: hypr-init-header 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.macos-squash-in {
+  animation:
+    macos-squash-transform 320ms cubic-bezier(0.16, 1.28, 0.3, 1) both,
+    macos-squash-fade 130ms ease-out both;
   will-change: transform, opacity;
 }
 
-html[data-intro="play"] .init-tile {
+.macos-squash-out {
+  animation: macos-squash-out 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Startup boot splash */
+@keyframes boot-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes boot-fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes boot-bar-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  20% {
+    transform: scaleX(0.24);
+  }
+  46% {
+    transform: scaleX(0.54);
+  }
+  68% {
+    transform: scaleX(0.68);
+  }
+  88% {
+    transform: scaleX(0.93);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.boot-splash {
+  background-color: #050506;
+  background-image: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.012) 38%,
+    rgba(0, 0, 0, 0) 70%
+  );
+}
+
+.boot-splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.9) 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.9) 0%, transparent 72%);
+}
+
+.boot-splash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.boot-logo {
+  animation: boot-fade-in 360ms ease-out 100ms both;
+  will-change: opacity;
+}
+
+.boot-track {
+  animation: boot-fade-in 300ms ease-out 180ms both;
+  will-change: opacity;
+}
+
+.boot-fill {
+  transform-origin: left center;
+  animation: boot-bar-fill 1400ms cubic-bezier(0.4, 0, 0.2, 1) 250ms both;
+  will-change: transform;
+}
+
+.boot-splash-exit {
+  animation: boot-fade-out 500ms ease-out both;
+  will-change: opacity;
+}
+
+/* Hyprland-style tiling workspace reveal */
+@keyframes hypr-tile-header {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hypr-tile-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-22px, 12px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hypr-tile-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 12px, 0) scale(0.89);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hypr-tile-bottom {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hypr-tile-rail {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hypr-tile-item {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html[data-intro="reveal"] .init-header {
+  animation: hypr-tile-header 420ms cubic-bezier(0.16, 1, 0.3, 1) 240ms backwards;
+}
+
+html[data-intro="reveal"] #hero .init-tile:first-child {
+  transform-origin: left center;
+  animation: hypr-tile-left 520ms cubic-bezier(0.05, 0.9, 0.1, 1.035) 320ms backwards;
+}
+
+html[data-intro="reveal"] #hero .init-tile:last-child {
+  transform-origin: right center;
+  animation: hypr-tile-right 520ms cubic-bezier(0.05, 0.9, 0.1, 1.035) 410ms backwards;
+}
+
+html[data-intro="reveal"] .init-chip {
+  animation: hypr-tile-item 320ms cubic-bezier(0.05, 0.9, 0.1, 1.03)
+    calc(440ms + var(--init-delay, 0ms) * 0.45) backwards;
+}
+
+html[data-intro="reveal"] .init-keycap {
+  animation: hypr-tile-item 340ms cubic-bezier(0.05, 0.9, 0.1, 1.03)
+    calc(480ms + var(--init-delay, 0ms) * 0.45) backwards;
+}
+
+html[data-intro="reveal"] .init-rail {
+  animation: hypr-tile-rail 460ms cubic-bezier(0.16, 1, 0.3, 1) 460ms backwards;
+}
+
+html[data-intro="reveal"] #activity {
   transform-origin: center top;
-  animation: hypr-init-tile var(--init-dur, 440ms) cubic-bezier(0.22, 1, 0.36, 1)
-    var(--init-delay, 0ms) backwards;
-  will-change: transform, opacity;
-}
-
-html[data-intro="play"] .init-chip {
-  animation: hypr-init-chip 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--init-delay, 0ms)
-    backwards;
-  will-change: transform, opacity;
-}
-
-html[data-intro="play"] .init-keycap {
-  animation: hypr-init-keycap 300ms cubic-bezier(0.22, 1, 0.36, 1) var(--init-delay, 0ms)
-    backwards;
-  will-change: transform, opacity;
-}
-
-html[data-intro="play"] .init-rail {
-  animation: hypr-init-rail 400ms cubic-bezier(0.22, 1, 0.36, 1) 210ms backwards;
-  will-change: transform, opacity;
-}
-
-html[data-intro="play"] #activity.reveal-block.is-visible {
-  transition-delay: 240ms;
-}
-
-.init-logo-snap {
-  animation: hypr-logo-snap 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hypr-tile-bottom 540ms cubic-bezier(0.05, 0.9, 0.1, 1.03) 490ms backwards;
 }
 
 /* LED Matrix Diagnostic Sweep (POST Scanline) */
@@ -956,6 +1173,38 @@ html[data-intro="play"] #activity.reveal-block.is-visible {
   animation: led-ignite 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--led-delay, 0ms) both;
 }
 
+/* Hobbies Gallery Tactile Stagger Pop */
+@keyframes hobby-card-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hobby-note-swap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hobby-card-pop {
+  animation: hobby-card-pop 300ms cubic-bezier(0.22, 1, 0.36, 1) var(--hobby-stagger, 0ms) backwards;
+  will-change: transform, opacity;
+}
+
+.hobby-note-swap {
+  animation: hobby-note-swap 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -973,7 +1222,9 @@ html[data-intro="play"] #activity.reveal-block.is-visible {
   .switch-hover-pill,
   .switch-key,
   .switch-tooltip,
-  .gpa-popup {
+  .novelty-tooltip,
+  .gpa-popup,
+  .theme-switch-icon {
     transition: none;
   }
 
@@ -991,16 +1242,25 @@ html[data-intro="play"] #activity.reveal-block.is-visible {
   .hypr-runner-out,
   .hypr-modal-in,
   .hypr-modal-out,
-  html[data-intro="play"] .init-header,
-  html[data-intro="play"] .init-tile,
-  html[data-intro="play"] .init-chip,
-  html[data-intro="play"] .init-keycap,
-  html[data-intro="play"] .init-rail,
-  .init-logo-snap,
+  .macos-squash-in,
+  .macos-squash-out,
+  .boot-logo,
+  .boot-track,
+  .boot-fill,
+  .boot-splash-exit,
+  html[data-intro="reveal"] .init-header,
+  html[data-intro="reveal"] #hero .init-tile:first-child,
+  html[data-intro="reveal"] #hero .init-tile:last-child,
+  html[data-intro="reveal"] .init-chip,
+  html[data-intro="reveal"] .init-keycap,
+  html[data-intro="reveal"] .init-rail,
+  html[data-intro="reveal"] #activity,
   .led-sweep-cell,
   .led-sync-dot,
   .led-cool-off,
-  .led-ignite {
+  .led-ignite,
+  .hobby-card-pop,
+  .hobby-note-swap {
     animation: none;
   }
 
@@ -1010,9 +1270,5 @@ html[data-intro="play"] #activity.reveal-block.is-visible {
 
   .led-sweep-cell {
     opacity: 0.72;
-  }
-
-  html[data-intro="play"] #activity.reveal-block.is-visible {
-    transition-delay: 0ms;
   }
 }

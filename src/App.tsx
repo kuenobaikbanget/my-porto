@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ActivityStatusBento } from './components/ActivityStatusBento';
+import { BootSplash } from './components/BootSplash';
 import { ContactFooter } from './components/ContactFooter';
 import { ExperienceBento } from './components/ExperienceBento';
 import { HeroBento } from './components/HeroBento';
@@ -54,44 +55,47 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen text-[var(--theme-ink-primary)]">
-      <a
-        href="#main-content"
-        className="keycap keycap-mint sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:px-4 focus:py-2 focus:text-xs focus:no-underline"
-      >
-        Skip to content
-      </a>
+    <>
+      <BootSplash />
+      <div className="min-h-screen text-[var(--theme-ink-primary)]">
+        <a
+          href="#main-content"
+          className="keycap keycap-mint sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:px-4 focus:py-2 focus:text-xs focus:no-underline"
+        >
+          Skip to content
+        </a>
 
-      <Navbar onOpenPalette={openPalette} />
-      <main id="main-content" className="mx-auto max-w-6xl px-4 sm:px-6 md:pr-20 xl:pr-6">
-        <HeroBento />
-        <ActivityStatusBento />
-        <ProjectsBento onOpenProject={handleOpenProject} />
-        <ExperienceBento />
-        <TechStackBento />
-        <HobbiesBento />
-        <ContactFooter />
-      </main>
+        <Navbar onOpenPalette={openPalette} />
+        <main id="main-content" className="mx-auto max-w-6xl px-4 sm:px-6 md:pr-20 xl:pr-6">
+          <HeroBento />
+          <ActivityStatusBento />
+          <ProjectsBento onOpenProject={handleOpenProject} />
+          <ExperienceBento />
+          <TechStackBento />
+          <HobbiesBento />
+          <ContactFooter />
+        </main>
 
-      {hasMountedPalette ? (
-        <Suspense fallback={null}>
-          <CommandPalette
-            isOpen={paletteOpen}
-            onClose={closePalette}
-            onOpenProject={handleOpenProject}
-          />
-        </Suspense>
-      ) : null}
+        {hasMountedPalette ? (
+          <Suspense fallback={null}>
+            <CommandPalette
+              isOpen={paletteOpen}
+              onClose={closePalette}
+              onOpenProject={handleOpenProject}
+            />
+          </Suspense>
+        ) : null}
 
-      {hasMountedSpecModal ? (
-        <Suspense fallback={null}>
-          <ProjectSpecModal
-            project={activeProject}
-            onClose={handleCloseProject}
-          />
-        </Suspense>
-      ) : null}
-    </div>
+        {hasMountedSpecModal ? (
+          <Suspense fallback={null}>
+            <ProjectSpecModal
+              project={activeProject}
+              onClose={handleCloseProject}
+            />
+          </Suspense>
+        ) : null}
+      </div>
+    </>
   );
 }
 

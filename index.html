@@ -11,6 +11,13 @@
   />
   <meta name="author" content="Akbar Dwi Maulana" />
   <meta name="theme-color" content="#170e1f" />
+  <style>
+    html[data-boot="active"],
+    html[data-boot="active"] body {
+      background-color: #050506 !important;
+      overflow: hidden !important;
+    }
+  </style>
   <script>
     (function () {
       try {
@@ -44,21 +51,29 @@
         }
 
         if (!prefersReduced && !hasDeepHash && (!seen || isReload)) {
-          document.documentElement.dataset.intro = 'play';
+          document.documentElement.dataset.boot = 'active';
+          document.documentElement.dataset.intro = 'boot';
           try {
             window.sessionStorage.setItem('kueno-intro-seen', '1');
           } catch (e) {
             // Ignore storage write errors
           }
           window.setTimeout(function () {
-            if (document.documentElement.dataset.intro === 'play') {
+            if (document.documentElement.dataset.boot === 'active') {
+              delete document.documentElement.dataset.boot;
+            }
+            if (
+              document.documentElement.dataset.intro === 'boot' ||
+              document.documentElement.dataset.intro === 'reveal'
+            ) {
               document.documentElement.dataset.intro = 'done';
             }
-          }, 2200);
+          }, 4200);
         } else {
           document.documentElement.dataset.intro = 'done';
         }
       } catch (e) {
+        delete document.documentElement.dataset.boot;
         document.documentElement.dataset.intro = 'done';
       }
     })();
