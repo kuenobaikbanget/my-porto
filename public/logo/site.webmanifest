@@ -1,6 +1,9 @@
 {
   "name": "kueno — Akbar Dwi Maulana",
   "short_name": "kueno",
+  "description": "Portfolio of Akbar Dwi Maulana (kueno) — Information Systems student at UPN Veteran Jakarta building IoT hardware, Linux networks, and practical software.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/logo/icon-192.png",

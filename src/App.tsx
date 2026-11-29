@@ -73,8 +73,8 @@ function App() {
           <ExperienceBento />
           <TechStackBento />
           <HobbiesBento />
-          <ContactFooter />
         </main>
+        <ContactFooter />
 
         {hasMountedPalette ? (
           <Suspense fallback={null}>
