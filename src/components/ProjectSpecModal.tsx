@@ -21,12 +21,13 @@ interface ProjectSpecModalProps {
   onClose: () => void;
 }
 
-// Hyprland's signature window bezier: hard launch, tiny overshoot, firm settle.
-const HYPR_BEZIER = 'cubic-bezier(0.05, 0.9, 0.1, 1.05)';
-const MORPH_OPEN_MS = 440;
-const MORPH_CLOSE_MS = 320;
-const CLOSE_EASING = 'cubic-bezier(0.3, 0, 0.1, 1)';
-const CONTENT_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+// Hyprland-inspired window morph: fast launch, crisp settle without overshooting text edges.
+const MORPH_EASING = 'cubic-bezier(0.05, 0.9, 0.1, 1)';
+const POP_EASING = 'cubic-bezier(0.05, 0.9, 0.1, 1.05)';
+const MORPH_OPEN_MS = 380;
+const MORPH_CLOSE_MS = 280;
+const CLOSE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const CONTENT_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /** Bottom edge of the sticky top bar: the workspace starts below it, like a layer-shell bar. */
 function getTopBarInset(): number {
@@ -66,21 +67,38 @@ function getVisibleCard(projectId: string): HTMLElement | null {
 }
 
 /**
- * Transform that makes an element laid out at `layout` visually occupy
- * `target` (transform-origin: top left). Transform-only = compositor-only.
+ * Clears temporary positioning and locked inner-content dimensions used during
+ * a card-to-modal morph so responsive flex layout resumes once settled.
  */
-function rectToRect(target: DOMRect, layout: DOMRect): string {
-  const dx = target.left - layout.left;
-  const dy = target.top - layout.top;
-  const sx = target.width / layout.width;
-  const sy = target.height / layout.height;
-  return `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+function clearMorphStyles(
+  dialogEl: HTMLElement | null,
+  contentEl: HTMLElement | null,
+) {
+  if (dialogEl) {
+    dialogEl.style.position = '';
+    dialogEl.style.left = '';
+    dialogEl.style.top = '';
+    dialogEl.style.width = '';
+    dialogEl.style.height = '';
+    dialogEl.style.maxWidth = '';
+    dialogEl.style.maxHeight = '';
+    dialogEl.style.margin = '';
+    dialogEl.style.transform = '';
+    dialogEl.style.willChange = '';
+  }
+  if (contentEl) {
+    contentEl.style.width = '';
+    contentEl.style.height = '';
+    contentEl.style.flex = '';
+    contentEl.style.alignSelf = '';
+    contentEl.style.willChange = '';
+  }
 }
 
 /**
- * Inert visual clone of the source card, pinned over it. It rides the same
- * morph as the dialog and cross-fades, so the card appears to physically
- * grow into the sheet instead of a second surface popping in on top.
+ * Inert 1:1 clone of the source card's interior placed inside the morphing
+ * dialog surface. Keeping it unscaled avoids stretching or blurring text
+ * while the outer housing expands or contracts around it.
  */
 function createCardGhost(
   cardEl: HTMLElement,
@@ -88,7 +106,6 @@ function createCardGhost(
   host: HTMLElement,
 ): HTMLElement {
   const ghost = cardEl.cloneNode(true) as HTMLElement;
-  const hostRect = host.getBoundingClientRect();
   ghost.removeAttribute('data-project-card-id');
   ghost.removeAttribute('data-morph-source');
   ghost.setAttribute('aria-hidden', 'true');
@@ -96,16 +113,19 @@ function createCardGhost(
   ghost.style.cssText = '';
   Object.assign(ghost.style, {
     position: 'absolute',
-    left: `${rect.left - hostRect.left}px`,
-    top: `${rect.top - hostRect.top}px`,
+    top: '-1px',
+    left: '50%',
+    transform: 'translate3d(-50%, 0, 0)',
     width: `${rect.width}px`,
     height: `${rect.height}px`,
     margin: '0',
     zIndex: '2',
     pointerEvents: 'none',
     transition: 'none',
-    transformOrigin: '0 0',
-    willChange: 'transform, opacity',
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+    boxShadow: 'none',
+    willChange: 'opacity',
     contain: 'layout paint',
   });
   host.appendChild(ghost);
@@ -143,6 +163,7 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
     animsRef.current = [];
     ghostRef.current?.remove();
     ghostRef.current = null;
+    clearMorphStyles(dialogRef.current, contentRef.current);
   }, []);
 
   const setTiling = useCallback((active: boolean) => {
@@ -206,13 +227,11 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
     // Capture mid-flight state so rapid open/close reverses smoothly.
     const fromBorderOpacity = Number(getComputedStyle(borderEl).opacity) || 0;
     const wasRunning = animsRef.current.some((a) => a.playState === 'running');
-    let fromTransform: string | null = null;
-    let fromContentOpacity: number | null = null;
-    if (wasRunning) {
-      const t = getComputedStyle(dialogEl).transform;
-      fromTransform = t && t !== 'none' ? t : null;
-      fromContentOpacity = Number(getComputedStyle(contentEl).opacity);
-    }
+    const fromRect = wasRunning ? dialogEl.getBoundingClientRect() : null;
+    const fromContentOpacity = wasRunning
+      ? Number(getComputedStyle(contentEl).opacity)
+      : null;
+    const fromTransform = wasRunning ? getComputedStyle(dialogEl).transform : null;
     stopMorph();
 
     if (prefersReducedMotion() || typeof dialogEl.animate !== 'function') {
@@ -227,9 +246,9 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
         ? [{ opacity: fromBorderOpacity }, { opacity: 0 }]
         : [{ opacity: fromBorderOpacity }, { opacity: 1 }],
       isClosing
-        ? { duration: 90, easing: 'linear', fill: 'forwards' }
+        ? { duration: 80, easing: 'linear', fill: 'forwards' }
         : {
-            duration: 200,
+            duration: 180,
             delay: wasRunning ? 0 : MORPH_OPEN_MS * 0.55,
             easing: 'ease-out',
             fill: 'both',
@@ -237,11 +256,11 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
     );
 
     const modalRect = dialogEl.getBoundingClientRect();
+    const contentRect = contentEl.getBoundingClientRect();
     if (modalRect.width <= 0 || modalRect.height <= 0) return;
 
     const cardEl = getVisibleCard(activeProjectId);
     const cardRect = cardEl ? cardEl.getBoundingClientRect() : null;
-    // Morphs map rect-to-rect from the top-left corner; pop-ins scale from centre.
     dialogEl.style.transformOrigin = cardEl ? '0 0' : '50% 50%';
     const track = (anim: Animation) => {
       animsRef.current.push(anim);
@@ -249,21 +268,48 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
     };
     track(borderAnim);
 
-    if (!isClosing) {
-      if (cardEl && cardRect) {
+    if (cardEl && cardRect) {
+      // Pin the modal shell to its resting slot and lock inner content to final
+      // dimensions so text never squashes, stretches, or re-wraps mid-morph.
+      const overlayRect = overlayEl.getBoundingClientRect();
+      Object.assign(dialogEl.style, {
+        position: 'absolute',
+        left: `${modalRect.left - overlayRect.left}px`,
+        top: `${modalRect.top - overlayRect.top}px`,
+        maxWidth: 'none',
+        maxHeight: 'none',
+        margin: '0',
+        willChange: 'transform, width, height',
+      });
+      Object.assign(contentEl.style, {
+        width: `${contentRect.width}px`,
+        height: `${contentRect.height}px`,
+        flex: 'none',
+        alignSelf: 'center',
+        willChange: 'transform, opacity',
+      });
+
+      const rectKeyframe = (r: DOMRect): Keyframe => ({
+        transform: `translate3d(${r.left - modalRect.left}px, ${r.top - modalRect.top}px, 0)`,
+        width: `${r.width}px`,
+        height: `${r.height}px`,
+      });
+
+      if (!isClosing) {
+        const startRect = fromRect ?? cardRect;
         // Ghost must be cloned before the source card is hidden.
-        const ghost = wasRunning ? null : createCardGhost(cardEl, cardRect, overlayEl);
+        const ghost = wasRunning ? null : createCardGhost(cardEl, cardRect, dialogEl);
         holdSourceCard(cardEl);
 
-        track(
-          dialogEl.animate(
-            [
-              { transform: fromTransform ?? rectToRect(cardRect, modalRect) },
-              { transform: 'none' },
-            ],
-            { duration: MORPH_OPEN_MS, easing: HYPR_BEZIER },
-          ),
+        const openAnim = track(
+          dialogEl.animate([rectKeyframe(startRect), rectKeyframe(modalRect)], {
+            duration: MORPH_OPEN_MS,
+            easing: MORPH_EASING,
+          }),
         );
+        openAnim.onfinish = () => {
+          clearMorphStyles(dialogEl, contentEl);
+        };
         track(
           contentEl.animate(
             [
@@ -281,17 +327,10 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
 
         if (ghost) {
           ghostRef.current = ghost;
-          track(
-            ghost.animate(
-              [{ transform: 'none' }, { transform: rectToRect(modalRect, cardRect) }],
-              { duration: MORPH_OPEN_MS, easing: HYPR_BEZIER, fill: 'forwards' },
-            ),
-          );
           const fade = track(
             ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
-              duration: 130,
-              delay: 20,
-              easing: 'linear',
+              duration: 100,
+              easing: 'ease-out',
               fill: 'forwards',
             }),
           );
@@ -305,57 +344,38 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
         return;
       }
 
-      // No visible source card (e.g. opened from the command palette).
-      holdSourceCard(null);
-      track(
-        dialogEl.animate(
-          [
-            {
-              opacity: fromTransform ? 1 : 0,
-              transform: fromTransform ?? 'scale(0.8)',
-            },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: MORPH_OPEN_MS, easing: HYPR_BEZIER },
-        ),
-      );
-      return;
-    }
-
-    // Closing: neighbours re-tile immediately while the sheet shrinks home.
-    setTiling(false);
-    if (cardEl && cardRect) {
-      const ghost = createCardGhost(cardEl, cardRect, overlayEl);
+      // Closing: neighbours re-tile immediately while the sheet glides home.
+      setTiling(false);
+      const startRect = fromRect ?? modalRect;
+      const ghost = createCardGhost(cardEl, cardRect, dialogEl);
       ghost.style.opacity = '0';
       ghostRef.current = ghost;
 
       const shrink = track(
-        dialogEl.animate(
-          [
-            { transform: fromTransform ?? 'none' },
-            { transform: rectToRect(cardRect, modalRect) },
-          ],
-          { duration: MORPH_CLOSE_MS, easing: CLOSE_EASING, fill: 'forwards' },
-        ),
-      );
-      track(
-        contentEl.animate([{ opacity: fromContentOpacity ?? 1 }, { opacity: 0 }], {
-          duration: 110,
-          easing: 'ease-out',
+        dialogEl.animate([rectKeyframe(startRect), rectKeyframe(cardRect)], {
+          duration: MORPH_CLOSE_MS,
+          easing: CLOSE_EASING,
           fill: 'forwards',
         }),
       );
       track(
-        ghost.animate(
-          [{ transform: rectToRect(modalRect, cardRect) }, { transform: 'none' }],
-          { duration: MORPH_CLOSE_MS, easing: CLOSE_EASING, fill: 'forwards' },
+        contentEl.animate(
+          [
+            { opacity: fromContentOpacity ?? 1, transform: 'none' },
+            { opacity: 0, transform: 'translate3d(0, 4px, 0)' },
+          ],
+          {
+            duration: 95,
+            easing: 'ease-out',
+            fill: 'forwards',
+          },
         ),
       );
       track(
         ghost.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 170,
+          duration: 140,
           delay: 110,
-          easing: 'linear',
+          easing: 'ease-out',
           fill: 'both',
         }),
       );
@@ -366,12 +386,33 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
       return;
     }
 
+    if (!isClosing) {
+      // No visible source card (e.g. opened from the command palette).
+      holdSourceCard(null);
+      const safeTransform = fromTransform && fromTransform !== 'none' ? fromTransform : null;
+      track(
+        dialogEl.animate(
+          [
+            {
+              opacity: safeTransform ? 1 : 0,
+              transform: safeTransform ?? 'scale(0.92)',
+            },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: MORPH_OPEN_MS, easing: POP_EASING },
+        ),
+      );
+      return;
+    }
+
+    setTiling(false);
     releaseSourceCard();
+    const safeTransform = fromTransform && fromTransform !== 'none' ? fromTransform : null;
     track(
       dialogEl.animate(
         [
-          { opacity: 1, transform: fromTransform ?? 'none' },
-          { opacity: 0, transform: 'scale(0.8)' },
+          { opacity: 1, transform: safeTransform ?? 'none' },
+          { opacity: 0, transform: 'scale(0.92)' },
         ],
         { duration: 200, easing: CLOSE_EASING, fill: 'forwards' },
       ),
@@ -418,7 +459,7 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="spec-modal-title"
-        className={`bento-card modal-surface relative z-[1] flex max-h-full w-full max-w-2xl flex-col overflow-hidden will-change-transform ${
+        className={`bento-card modal-surface relative z-[1] flex max-h-full w-full max-w-2xl flex-col overflow-hidden ${
           isClosing ? 'pointer-events-none' : ''
         }`}
       >
