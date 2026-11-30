@@ -1,0 +1,68 @@
+# Akbar Dwi Maulana (kueno)
+
+> 3rd-year Information Systems undergraduate at Universitas Pembangunan Nasional "Veteran" Jakarta (GPA 3.87 / 4.00) and IT Support Intern at PT Kalapa Technology Putera — building IoT & embedded hardware, Linux & networking infrastructure, and practical Go, TypeScript, and Kotlin software.
+
+Akbar Dwi Maulana (online handle **kueno** / **@kuenobaikbanget**) is an Indonesia-based student systems builder (Banten / Jakarta, Indonesia) focused on practical hardware, dependable Linux/network operations, and low-friction software tools. He is open to internships, Linux/networking operations, IoT prototyping, and practical software engineering roles.
+
+## About
+
+- **Full Name:** Akbar Dwi Maulana
+- **Handle / Alias:** `kueno`, `kuenobaikbanget`
+- **Headline:** 3rd-Year CS Student · IoT, Linux & Systems Builder
+- **Core Focus Areas:** IoT & Embedded, Linux & Networking, Web & Mobile
+- **Current Status:** IT Support Intern @ PT Kalapa Technology Putera · Open to Ops/IoT
+- **Location:** Banten / Jakarta, Indonesia
+- **Canonical Website:** [https://kueno.web.id/](https://kueno.web.id/)
+
+## Education & Credentials
+
+- **Universitas Pembangunan Nasional "Veteran" Jakarta (UPN "Veteran" Jakarta)** — Undergraduate in Information Systems (July 2024 – Present)
+  - **GPA:** 3.87 / 4.00 (3rd-Year Undergraduate)
+  - **Student Organization:** Active in KSM Robotika (Aero-modelling & Embedded Systems)
+  - **Academic Focus:** IoT hardware, Linux administration, networking, and systems tooling
+
+## Experience
+
+- **IT Support Intern — PT Kalapa Technology Putera** (Jakarta Selatan · Aug 2026 – Present)
+  - Managed and maintained Linux servers running Ubuntu and AlmaLinux.
+  - Configured, monitored, and debugged office network infrastructure using UniFi and Mikrotik.
+  - Maintained employee laptops (hardware diagnostics & OS/software maintenance) and resolved day-to-day IT tickets.
+  - **Stack:** Ubuntu, AlmaLinux, UniFi, Mikrotik.
+- **Internship Student — PT Datasoft Informatika Technologi** (Tangerang Selatan · Sep 2022 – Nov 2022)
+  - Diagnosed and resolved desktop PC, printer, and client software issues.
+  - Upgraded SSD storage and RAM on all-in-one PCs to cut boot times and improve daily responsiveness.
+  - Authored clear internal SOP documentation for hardware upgrade procedures.
+  - **Focus:** Hardware Upgrade, Troubleshooting, Documentation.
+
+## Projects
+
+- [opspilot](https://github.com/kuenobaikbanget/opspilot): Self-hosted Linux monitoring & evidence-first AI incident investigation (Active Development · Creator & Systems Developer). Monitors Linux host metrics and service health locally via a Go backend collector, gathering deterministic system evidence snapshots before running AI-assisted root-cause triage, paired with a TypeScript web interface and Dockerized deployment. **Stack:** Go, TypeScript, Linux, Docker.
+- [FinNote](https://github.com/kuenobaikbanget/finnote): The Quiet Pocket Ledger — calm, lightweight, offline-first Android expense tracker for college students (Shipped, Jun 2026 · Android Developer). Uses local SQLite persistence with zero external account friction, native Kotlin and XML layouts for snappy single-hand entry, and a dedicated monthly spending cap indicator. **Stack:** Kotlin, Android, SQLite, XML Layouts.
+- **Aero FIK Project** (Completed, Nov 2025 · Hardware & Actuation Member · KSM Robotika, UPN "Veteran" Jakarta): Aero-modelling pitch-control build translating flight-control inputs into physical surface deflection via a shaped/hinged polyfoam elevator surface, calibrated servo motor linkage geometry, and pre-flight mechanical/electrical checks. **Stack:** Embedded & IoT, Servo Control, Hardware.
+
+## Technical Skills & Stack
+
+- **IoT & Hardware:** Arduino, ESP32, Sensor Interfacing, PC & Laptop Assembly
+- **Linux & Networking:** Ubuntu, AlmaLinux, Fedora, CachyOS, Docker, UniFi, Mikrotik, DHCP & DNS
+- **Dev (Web & Mobile):** TypeScript, Go, Kotlin, Java, React, Tailwind CSS, SQLite, PostgreSQL, Bun
+- **Security & Tools:** Nmap, Wireshark, SQLMap, Gobuster, Git
+
+## Interests & Off-Duty Craft
+
+- **Mechanical Keyboards:** Custom mechanical boards, tactile switches, and custom keycap colorway setups.
+- **Mice:** Lightweight gaming mice, skates, and grip experimentation.
+- **Coffee:** Daily immersion-percolation pour-over brews on a Hario Switch.
+- **Cassettes:** Physical analog tape collecting for off-screen listening.
+
+## Contact & Social Links
+
+- [Portfolio Website](https://kueno.web.id/): Main interactive portfolio with project spec sheets, GitHub LED activity matrix, and terminal command palette.
+- [Email — akbardwi373@gmail.com](mailto:akbardwi373@gmail.com): Direct contact for internships, Linux/networking ops, IoT prototyping, and software engineering roles.
+- [GitHub — @kuenobaikbanget](https://github.com/kuenobaikbanget): Open-source repositories, systems tooling, and Android projects.
+- [LinkedIn — Akbar Dwi Maulana](https://linkedin.com/in/akbardwimaulana): Professional profile and work history.
+- [Instagram — @_akbardwi](https://www.instagram.com/_akbardwi/): Personal updates and off-duty bench photography.
+
+## Optional
+
+- [Full Portfolio Context (llms-full.txt)](https://kueno.web.id/llms-full.txt): Unabridged portfolio reference including full project problem statements, system architecture breakdowns, key highlights, and complete skill legends.
+- [XML Sitemap](https://kueno.web.id/sitemap.xml): Canonical URL index for search crawlers.

@@ -458,10 +458,12 @@ export const ActivityStatusBento: FC = () => {
   return (
     <section
       id="activity"
+      aria-labelledby="activity-heading"
       ref={ref}
       className={`reveal-block py-8 sm:py-10 ${isVisible ? 'is-visible' : ''}`}
     >
       <SectionHeader
+        id="activity-heading"
         eyebrow="LED MATRIX"
         title="GitHub Activity"
         accentColor="mint"
@@ -527,7 +529,8 @@ export const ActivityStatusBento: FC = () => {
               <a
                 href={profileData.socials.github}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="me noopener noreferrer"
+                aria-label={`View @${GITHUB_USERNAME} GitHub profile`}
                 className="keycap hidden min-h-[36px] px-2.5 py-1 text-xs text-[var(--theme-ink-primary)] no-underline sm:inline-flex"
               >
                 <span>Profile</span>

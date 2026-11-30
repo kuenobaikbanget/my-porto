@@ -23,8 +23,9 @@ const preloadSpecModal = () => {
 
 export const ProjectsBento: FC<ProjectsBentoProps> = ({ onOpenProject }) => {
   return (
-    <section id="projects" className="py-8 sm:py-10">
+    <section id="projects" aria-labelledby="projects-heading" className="py-8 sm:py-10">
       <SectionHeader
+        id="projects-heading"
         eyebrow="FEATURED BUILDS"
         title="Featured Projects"
         accentColor="butter"
@@ -118,6 +119,7 @@ export const ProjectsBento: FC<ProjectsBentoProps> = ({ onOpenProject }) => {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${project.title} source code on GitHub`}
                     className="keycap relative z-10 min-h-[44px] px-3.5 py-2 text-xs text-[var(--theme-ink-primary)] no-underline sm:min-h-[36px] sm:px-3 sm:py-1.5"
                   >
                     <LuGithub className="h-3.5 w-3.5" aria-hidden="true" />

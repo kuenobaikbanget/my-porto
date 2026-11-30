@@ -458,6 +458,7 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
               </span>
             ) : (
               <LogoMark
+                title=""
                 className={`h-4 w-4 shrink-0 text-[var(--theme-ink-primary)]${
                   logoSnapped ? ' init-logo-snap' : ''
                 }`}
@@ -615,7 +616,7 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
               }`}
             >
               <Icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
-              <span className="switch-tooltip" role="tooltip">
+              <span className="switch-tooltip" aria-hidden="true">
                 {label}
               </span>
             </a>
