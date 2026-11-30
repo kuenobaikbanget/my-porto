@@ -442,7 +442,7 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
 
   return (
     <>
-      <header className="init-header sticky top-0 z-40 border-b border-[var(--theme-border)] bg-[var(--theme-header-bg)] backdrop-blur-md">
+      <header data-topbar className="init-header sticky top-0 z-40 border-b border-[var(--theme-border)] bg-[var(--theme-header-bg)] backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6">
           <a
             href="#hero"

@@ -7,6 +7,7 @@ import { HeroBento } from './components/HeroBento';
 import { HobbiesBento } from './components/HobbiesBento';
 import { Navbar } from './components/Navbar';
 import { ProjectsBento } from './components/ProjectsBento';
+import { loadProjectSpecModal } from './components/projectSpecModalLoader';
 import { TechStackBento } from './components/TechStackBento';
 import type { ProjectItem } from './data/projects';
 
@@ -15,7 +16,7 @@ const CommandPalette = lazy(() =>
 );
 
 const ProjectSpecModal = lazy(() =>
-  import('./components/ProjectSpecModal').then((m) => ({ default: m.ProjectSpecModal })),
+  loadProjectSpecModal().then((m) => ({ default: m.ProjectSpecModal })),
 );
 
 function App() {

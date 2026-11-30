@@ -10,11 +10,16 @@ import {
   accentDotStyles,
   renderProjectIcon,
 } from '../utils/projectThemeUtils';
+import { loadProjectSpecModal } from './projectSpecModalLoader';
 import { SectionHeader } from './SectionHeader';
 
 interface ProjectsBentoProps {
   onOpenProject: (project: ProjectItem) => void;
 }
+
+const preloadSpecModal = () => {
+  void loadProjectSpecModal().catch(() => undefined);
+};
 
 export const ProjectsBento: FC<ProjectsBentoProps> = ({ onOpenProject }) => {
   return (
@@ -30,6 +35,9 @@ export const ProjectsBento: FC<ProjectsBentoProps> = ({ onOpenProject }) => {
           <article
             key={project.id}
             data-project-card-id={project.id}
+            onPointerEnter={preloadSpecModal}
+            onPointerDown={preloadSpecModal}
+            onFocusCapture={preloadSpecModal}
             className="bento-card group relative flex flex-col justify-between p-5 text-left sm:p-6"
           >
             <div>

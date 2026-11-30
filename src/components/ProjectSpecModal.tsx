@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type FC } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type FC } from 'react';
 import { createPortal } from 'react-dom';
 import {
   LuArrowUpRight,
@@ -21,10 +21,20 @@ interface ProjectSpecModalProps {
   onClose: () => void;
 }
 
-const MORPH_OPEN_MS = 280;
-const MORPH_CLOSE_MS = 220;
-const MORPH_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const FALLBACK_CLOSED_TRANSFORM = 'translate3d(0, -10px, 0) scale(0.86)';
+// Hyprland's signature window bezier: hard launch, tiny overshoot, firm settle.
+const HYPR_BEZIER = 'cubic-bezier(0.05, 0.9, 0.1, 1.05)';
+const MORPH_OPEN_MS = 440;
+const MORPH_CLOSE_MS = 320;
+const CLOSE_EASING = 'cubic-bezier(0.3, 0, 0.1, 1)';
+const CONTENT_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+/** Bottom edge of the sticky top bar: the workspace starts below it, like a layer-shell bar. */
+function getTopBarInset(): number {
+  const bar = document.querySelector<HTMLElement>('[data-topbar]');
+  if (!bar) return 0;
+  const { bottom } = bar.getBoundingClientRect();
+  return bottom > 0 ? Math.round(bottom) : 0;
+}
 
 function prefersReducedMotion(): boolean {
   return (
@@ -33,7 +43,7 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-function getVisibleCardRect(projectId: string): DOMRect | null {
+function getVisibleCard(projectId: string): HTMLElement | null {
   const escapedId =
     typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
       ? CSS.escape(projectId)
@@ -52,48 +62,71 @@ function getVisibleCardRect(projectId: string): DOMRect | null {
     rect.right > 0 &&
     rect.left < window.innerWidth;
 
-  return intersectsViewport ? rect : null;
+  return intersectsViewport ? cardEl : null;
 }
 
-function computeCardMorphTransform(cardRect: DOMRect, modalRect: DOMRect): string {
-  const clamp = (val: number, min: number, max: number) =>
-    Math.min(max, Math.max(min, val));
+/**
+ * Transform that makes an element laid out at `layout` visually occupy
+ * `target` (transform-origin: top left). Transform-only = compositor-only.
+ */
+function rectToRect(target: DOMRect, layout: DOMRect): string {
+  const dx = target.left - layout.left;
+  const dy = target.top - layout.top;
+  const sx = target.width / layout.width;
+  const sy = target.height / layout.height;
+  return `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+}
 
-  const cardCenterX = clamp(
-    cardRect.left + cardRect.width / 2,
-    24,
-    window.innerWidth - 24,
-  );
-  const cardCenterY = clamp(
-    cardRect.top + cardRect.height / 2,
-    24,
-    window.innerHeight - 24,
-  );
-  const modalCenterX = modalRect.left + modalRect.width / 2;
-  const modalCenterY = modalRect.top + modalRect.height / 2;
-
-  const dx = cardCenterX - modalCenterX;
-  const dy = cardCenterY - modalCenterY;
-  // Uniform scale preserves typography aspect ratio and avoids text squashing.
-  const scale = clamp(
-    Math.min(cardRect.width / modalRect.width, cardRect.height / modalRect.height),
-    0.42,
-    0.92,
-  );
-
-  return `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+/**
+ * Inert visual clone of the source card, pinned over it. It rides the same
+ * morph as the dialog and cross-fades, so the card appears to physically
+ * grow into the sheet instead of a second surface popping in on top.
+ */
+function createCardGhost(
+  cardEl: HTMLElement,
+  rect: DOMRect,
+  host: HTMLElement,
+): HTMLElement {
+  const ghost = cardEl.cloneNode(true) as HTMLElement;
+  const hostRect = host.getBoundingClientRect();
+  ghost.removeAttribute('data-project-card-id');
+  ghost.removeAttribute('data-morph-source');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.style.cssText = '';
+  Object.assign(ghost.style, {
+    position: 'absolute',
+    left: `${rect.left - hostRect.left}px`,
+    top: `${rect.top - hostRect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    margin: '0',
+    zIndex: '2',
+    pointerEvents: 'none',
+    transition: 'none',
+    transformOrigin: '0 0',
+    willChange: 'transform, opacity',
+    contain: 'layout paint',
+  });
+  host.appendChild(ghost);
+  return ghost;
 }
 
 export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
   project,
   onClose,
 }) => {
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const borderRef = useRef<HTMLSpanElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const animRef = useRef<Animation | null>(null);
+  const animsRef = useRef<Animation[]>([]);
+  const ghostRef = useRef<HTMLElement | null>(null);
+  const sourceCardRef = useRef<HTMLElement | null>(null);
   const { isMounted, isClosing, displayValue: activeProject } = useHyprPresence(
     project,
-    MORPH_CLOSE_MS + 10,
+    MORPH_CLOSE_MS + 20,
   );
   const activeProjectId = activeProject?.id ?? null;
 
@@ -105,111 +138,292 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
     initialFocusRef: closeButtonRef,
   });
 
-  useEffect(() => {
-    return () => {
-      animRef.current?.cancel();
-      animRef.current = null;
-    };
+  const stopMorph = useCallback(() => {
+    for (const anim of animsRef.current) anim.cancel();
+    animsRef.current = [];
+    ghostRef.current?.remove();
+    ghostRef.current = null;
   }, []);
 
+  const setTiling = useCallback((active: boolean) => {
+    const grid = sourceCardRef.current?.parentElement;
+    if (!grid) return;
+    if (active) grid.setAttribute('data-tiling', 'active');
+    else grid.removeAttribute('data-tiling');
+  }, []);
+
+  const releaseSourceCard = useCallback(() => {
+    const card = sourceCardRef.current;
+    if (!card) return;
+    card.parentElement?.removeAttribute('data-tiling');
+    card.removeAttribute('data-morph-source');
+    sourceCardRef.current = null;
+  }, []);
+
+  const holdSourceCard = useCallback(
+    (card: HTMLElement | null) => {
+      if (sourceCardRef.current && sourceCardRef.current !== card) {
+        releaseSourceCard();
+      }
+      if (!card) return;
+      // Hidden via opacity (not visibility) so focus can still return to its trigger.
+      card.setAttribute('data-morph-source', '');
+      sourceCardRef.current = card;
+      setTiling(true);
+    },
+    [releaseSourceCard, setTiling],
+  );
+
+  useEffect(() => {
+    return () => {
+      stopMorph();
+      releaseSourceCard();
+    };
+  }, [stopMorph, releaseSourceCard]);
+
+  useEffect(() => {
+    if (!isMounted) releaseSourceCard();
+  }, [isMounted, releaseSourceCard]);
+
   useLayoutEffect(() => {
+    const overlayEl = overlayRef.current;
     const dialogEl = dialogRef.current;
-    if (!isMounted || !activeProjectId || !dialogEl) return;
-
-    const runningAnim = animRef.current;
-    const computed =
-      runningAnim && runningAnim.playState === 'running'
-        ? getComputedStyle(dialogEl)
-        : null;
-    const currentTransform =
-      computed && computed.transform !== 'none'
-        ? computed.transform
-        : null;
-    const currentOpacity = computed ? Number(computed.opacity) : null;
-
-    runningAnim?.cancel();
-    animRef.current = null;
-
-    if (prefersReducedMotion() || typeof dialogEl.animate !== 'function') {
+    const contentEl = contentRef.current;
+    const borderEl = borderRef.current;
+    if (
+      !isMounted ||
+      !activeProjectId ||
+      !overlayEl ||
+      !dialogEl ||
+      !contentEl ||
+      !borderEl
+    ) {
       return;
     }
+
+    if (!isClosing) overlayEl.style.top = `${getTopBarInset()}px`;
+
+    // Capture mid-flight state so rapid open/close reverses smoothly.
+    const fromBorderOpacity = Number(getComputedStyle(borderEl).opacity) || 0;
+    const wasRunning = animsRef.current.some((a) => a.playState === 'running');
+    let fromTransform: string | null = null;
+    let fromContentOpacity: number | null = null;
+    if (wasRunning) {
+      const t = getComputedStyle(dialogEl).transform;
+      fromTransform = t && t !== 'none' ? t : null;
+      fromContentOpacity = Number(getComputedStyle(contentEl).opacity);
+    }
+    stopMorph();
+
+    if (prefersReducedMotion() || typeof dialogEl.animate !== 'function') {
+      borderEl.style.opacity = isClosing ? '0' : '1';
+      if (isClosing) releaseSourceCard();
+      return;
+    }
+
+    // Active-window border: lights up once the window lands, drops on unfocus.
+    const borderAnim = borderEl.animate(
+      isClosing
+        ? [{ opacity: fromBorderOpacity }, { opacity: 0 }]
+        : [{ opacity: fromBorderOpacity }, { opacity: 1 }],
+      isClosing
+        ? { duration: 90, easing: 'linear', fill: 'forwards' }
+        : {
+            duration: 200,
+            delay: wasRunning ? 0 : MORPH_OPEN_MS * 0.55,
+            easing: 'ease-out',
+            fill: 'both',
+          },
+    );
 
     const modalRect = dialogEl.getBoundingClientRect();
     if (modalRect.width <= 0 || modalRect.height <= 0) return;
 
-    const cardRect = getVisibleCardRect(activeProjectId);
-    const cardTransform = cardRect
-      ? computeCardMorphTransform(cardRect, modalRect)
-      : FALLBACK_CLOSED_TRANSFORM;
+    const cardEl = getVisibleCard(activeProjectId);
+    const cardRect = cardEl ? cardEl.getBoundingClientRect() : null;
+    // Morphs map rect-to-rect from the top-left corner; pop-ins scale from centre.
+    dialogEl.style.transformOrigin = cardEl ? '0 0' : '50% 50%';
+    const track = (anim: Animation) => {
+      animsRef.current.push(anim);
+      return anim;
+    };
+    track(borderAnim);
 
-    if (isClosing) {
-      const anim = dialogEl.animate(
-        [
-          {
-            opacity: currentOpacity ?? 1,
-            transform: currentTransform ?? 'translate3d(0, 0, 0) scale(1)',
-          },
-          {
-            opacity: 0,
-            transform: cardTransform,
-          },
-        ],
-        {
-          duration: MORPH_CLOSE_MS,
-          easing: MORPH_EASING,
-          fill: 'forwards',
-        },
+    if (!isClosing) {
+      if (cardEl && cardRect) {
+        // Ghost must be cloned before the source card is hidden.
+        const ghost = wasRunning ? null : createCardGhost(cardEl, cardRect, overlayEl);
+        holdSourceCard(cardEl);
+
+        track(
+          dialogEl.animate(
+            [
+              { transform: fromTransform ?? rectToRect(cardRect, modalRect) },
+              { transform: 'none' },
+            ],
+            { duration: MORPH_OPEN_MS, easing: HYPR_BEZIER },
+          ),
+        );
+        track(
+          contentEl.animate(
+            [
+              { opacity: fromContentOpacity ?? 0, transform: 'translate3d(0, 6px, 0)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 200,
+              delay: wasRunning ? 0 : 90,
+              easing: CONTENT_EASING,
+              fill: 'backwards',
+            },
+          ),
+        );
+
+        if (ghost) {
+          ghostRef.current = ghost;
+          track(
+            ghost.animate(
+              [{ transform: 'none' }, { transform: rectToRect(modalRect, cardRect) }],
+              { duration: MORPH_OPEN_MS, easing: HYPR_BEZIER, fill: 'forwards' },
+            ),
+          );
+          const fade = track(
+            ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+              duration: 130,
+              delay: 20,
+              easing: 'linear',
+              fill: 'forwards',
+            }),
+          );
+          fade.onfinish = () => {
+            if (ghostRef.current === ghost) {
+              ghost.remove();
+              ghostRef.current = null;
+            }
+          };
+        }
+        return;
+      }
+
+      // No visible source card (e.g. opened from the command palette).
+      holdSourceCard(null);
+      track(
+        dialogEl.animate(
+          [
+            {
+              opacity: fromTransform ? 1 : 0,
+              transform: fromTransform ?? 'scale(0.8)',
+            },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: MORPH_OPEN_MS, easing: HYPR_BEZIER },
+        ),
       );
-      animRef.current = anim;
       return;
     }
 
-    const anim = dialogEl.animate(
-      [
-        {
-          opacity: currentOpacity ?? (cardRect ? 0.15 : 0),
-          transform: currentTransform ?? cardTransform,
-        },
-        {
-          opacity: 1,
-          transform: 'translate3d(0, 0, 0) scale(1)',
-        },
-      ],
-      {
-        duration: MORPH_OPEN_MS,
-        easing: MORPH_EASING,
-        fill: 'both',
-      },
+    // Closing: neighbours re-tile immediately while the sheet shrinks home.
+    setTiling(false);
+    if (cardEl && cardRect) {
+      const ghost = createCardGhost(cardEl, cardRect, overlayEl);
+      ghost.style.opacity = '0';
+      ghostRef.current = ghost;
+
+      const shrink = track(
+        dialogEl.animate(
+          [
+            { transform: fromTransform ?? 'none' },
+            { transform: rectToRect(cardRect, modalRect) },
+          ],
+          { duration: MORPH_CLOSE_MS, easing: CLOSE_EASING, fill: 'forwards' },
+        ),
+      );
+      track(
+        contentEl.animate([{ opacity: fromContentOpacity ?? 1 }, { opacity: 0 }], {
+          duration: 110,
+          easing: 'ease-out',
+          fill: 'forwards',
+        }),
+      );
+      track(
+        ghost.animate(
+          [{ transform: rectToRect(modalRect, cardRect) }, { transform: 'none' }],
+          { duration: MORPH_CLOSE_MS, easing: CLOSE_EASING, fill: 'forwards' },
+        ),
+      );
+      track(
+        ghost.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 170,
+          delay: 110,
+          easing: 'linear',
+          fill: 'both',
+        }),
+      );
+      shrink.onfinish = () => {
+        // Ghost sits pixel-identical on top, so the swap is invisible.
+        if (sourceCardRef.current === cardEl) releaseSourceCard();
+      };
+      return;
+    }
+
+    releaseSourceCard();
+    track(
+      dialogEl.animate(
+        [
+          { opacity: 1, transform: fromTransform ?? 'none' },
+          { opacity: 0, transform: 'scale(0.8)' },
+        ],
+        { duration: 200, easing: CLOSE_EASING, fill: 'forwards' },
+      ),
     );
-    animRef.current = anim;
-    anim.onfinish = () => {
-      if (animRef.current === anim) {
-        anim.cancel();
-        animRef.current = null;
-      }
+  }, [
+    isMounted,
+    isClosing,
+    activeProjectId,
+    stopMorph,
+    holdSourceCard,
+    releaseSourceCard,
+    setTiling,
+  ]);
+
+  // Keep the workspace pinned under the top bar if the viewport changes.
+  useEffect(() => {
+    if (!isMounted) return;
+    const onResize = () => {
+      if (overlayRef.current) overlayRef.current.style.top = `${getTopBarInset()}px`;
     };
-  }, [isMounted, isClosing, activeProjectId]);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isMounted]);
 
   if (!isMounted || !activeProject || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[var(--theme-backdrop)] p-3 backdrop-blur-[3px] sm:p-6 ${
-        isClosing ? 'hypr-backdrop-out' : 'hypr-backdrop-in'
-      }`}
+      ref={overlayRef}
+      className="fixed inset-x-0 bottom-0 z-[100] flex items-center justify-center overflow-hidden p-3 sm:p-5"
+      style={{ top: 0, contain: 'paint' }}
       aria-hidden={isClosing || undefined}
-      onClick={onClose}
     >
+      <div
+        className={`absolute inset-0 bg-[var(--theme-backdrop)] ${
+          isClosing ? 'hypr-backdrop-out' : 'hypr-backdrop-in'
+        }`}
+        style={{ animationDuration: isClosing ? `${MORPH_CLOSE_MS}ms` : '300ms' }}
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="spec-modal-title"
-        className={`bento-card modal-surface flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden will-change-transform ${
+        className={`bento-card modal-surface relative z-[1] flex max-h-full w-full max-w-2xl flex-col overflow-hidden will-change-transform ${
           isClosing ? 'pointer-events-none' : ''
         }`}
-        onClick={(e) => e.stopPropagation()}
       >
+        <span ref={borderRef} className="hypr-active-border" aria-hidden="true" />
+        <div ref={contentRef} className="flex min-h-0 flex-1 flex-col">
         {/* Hardware Spec-Sheet Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[var(--theme-border)] bg-[var(--theme-terminal-bar)] px-5 py-4 sm:px-6">
           <div className="flex min-w-0 items-start gap-3">
@@ -361,6 +575,7 @@ export const ProjectSpecModal: FC<ProjectSpecModalProps> = ({
               </span>
             ) : null}
           </div>
+        </div>
         </div>
       </div>
     </div>,
