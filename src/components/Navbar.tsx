@@ -55,6 +55,148 @@ interface SpringState {
   initialized: boolean;
 }
 
+interface ScrollLockState {
+  id: string;
+  animating: boolean;
+  targetY: number;
+}
+
+const SCROLL_KEYS = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  ' ',
+]);
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(Math.max(value, min), max);
+
+/**
+ * Computes monotonic scrollY activation thresholds and anchor click landings
+ * so every section receives an accessible scroll slice and never gets skipped
+ * on tall viewports.
+ */
+function computeSectionThresholds(
+  sectionTops: number[],
+  maxScroll: number,
+  headerHeight: number,
+  innerHeight: number,
+): { thresholds: number[]; clickTargets: number[] } {
+  const count = sectionTops.length;
+  if (count === 0 || maxScroll <= 0) {
+    return {
+      thresholds: sectionTops.map(() => 0),
+      clickTargets: sectionTops.map(() => 0),
+    };
+  }
+
+  const anchorOffset = headerHeight + 4;
+  const readingOffset = Math.min(Math.max(anchorOffset + 68, innerHeight * 0.27), 260);
+  const minSectionSpan = Math.min(135, maxScroll / (count * 1.25));
+
+  const clickTargets = sectionTops.map((top, index) =>
+    index === 0 ? 0 : clamp(top - anchorOffset, 0, maxScroll),
+  );
+
+  const thresholds = sectionTops.map((top, index) =>
+    index === 0 ? 0 : clamp(top - readingOffset, 0, maxScroll),
+  );
+
+  let upperBound = maxScroll;
+  for (let i = count - 1; i >= 1; i--) {
+    const maxAllowed = Math.max(0, upperBound - minSectionSpan);
+    thresholds[i] = Math.min(thresholds[i], maxAllowed);
+    if (clickTargets[i - 1] < maxAllowed) {
+      const safeAfterClick =
+        clickTargets[i - 1] + Math.min(48, (maxAllowed - clickTargets[i - 1]) * 0.5);
+      thresholds[i] = Math.max(thresholds[i], Math.min(maxAllowed, safeAfterClick));
+    }
+    upperBound = thresholds[i];
+  }
+
+  for (let i = 1; i < count; i++) {
+    thresholds[i] = clamp(Math.max(thresholds[i], thresholds[i - 1] + 1), 0, maxScroll);
+  }
+
+  return { thresholds, clickTargets };
+}
+
+/**
+ * Maps each section boundary onto normalized [0, 1] offsets along the vertical
+ * LED track based on the rendered positions of the switch keys.
+ */
+function computeRailBoundaries(
+  trackEl: HTMLElement | null,
+  linkEls: Array<HTMLAnchorElement | null>,
+  count: number,
+): number[] {
+  const fallback = Array.from({ length: count + 1 }, (_, idx) => idx / count);
+  if (!trackEl || count === 0) return fallback;
+
+  const trackRect = trackEl.getBoundingClientRect();
+  if (trackRect.height <= 0) return fallback;
+
+  const keyRects = linkEls.map((el) => el?.getBoundingClientRect() ?? null);
+  if (keyRects.some((rect) => !rect || rect.height <= 0)) return fallback;
+
+  const boundaries = [0];
+  for (let i = 1; i < count; i++) {
+    const prev = keyRects[i - 1]!;
+    const curr = keyRects[i]!;
+    const midpointY = (prev.bottom + curr.top) / 2;
+    boundaries.push(clamp((midpointY - trackRect.top) / trackRect.height, 0, 1));
+  }
+  boundaries.push(1);
+  return boundaries;
+}
+
+/**
+ * Resolves the active section index and continuous piecewise LED progress
+ * synchronized to the current scroll offset.
+ */
+function computeScrollSync(
+  scrollY: number,
+  maxScroll: number,
+  thresholds: number[],
+  boundaries: number[],
+): { activeIndex: number; ledProgress: number } {
+  const count = thresholds.length;
+  if (count === 0 || maxScroll <= 0) {
+    return { activeIndex: 0, ledProgress: 0 };
+  }
+
+  if (scrollY <= 2) {
+    return { activeIndex: 0, ledProgress: 0 };
+  }
+
+  if (scrollY >= maxScroll - 2) {
+    return { activeIndex: count - 1, ledProgress: 1 };
+  }
+
+  let activeIndex = 0;
+  for (let i = 1; i < count; i++) {
+    if (scrollY >= thresholds[i]) {
+      activeIndex = i;
+    } else {
+      break;
+    }
+  }
+
+  const startY = thresholds[activeIndex];
+  const endY = activeIndex + 1 < count ? thresholds[activeIndex + 1] : maxScroll;
+  const localT = endY > startY ? clamp((scrollY - startY) / (endY - startY), 0, 1) : 1;
+  const slotStart = boundaries[activeIndex] ?? activeIndex / count;
+  const slotEnd = boundaries[activeIndex + 1] ?? (activeIndex + 1) / count;
+
+  return {
+    activeIndex,
+    ledProgress: clamp(slotStart + localT * (slotEnd - slotStart), 0, 1),
+  };
+}
+
 const LOGO_BOOT_GLYPHS = ['░', '▒', '▓', '╬'] as const;
 
 export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
@@ -81,8 +223,10 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
     lazy: false,
   });
 
+  const headerRef = useRef<HTMLElement | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
   const stabilizerRef = useRef<HTMLDivElement | null>(null);
+  const ledTrackRef = useRef<HTMLDivElement | null>(null);
   const ledFillRef = useRef<HTMLDivElement | null>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const activeIdRef = useRef<string>(activeId);
@@ -90,8 +234,10 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
   const reducedMotionRef = useRef(false);
   const hoveredLinkRectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number | null>(null);
-  const scrollLockRef = useRef<string | null>(null);
+  const scrollLockRef = useRef<ScrollLockState | null>(null);
   const scrollLockTimerRef = useRef<number | null>(null);
+  const scrollEndCleanupRef = useRef<(() => void) | null>(null);
+  const syncTriggerRef = useRef<(() => void) | null>(null);
   const springRef = useRef<SpringState>({
     y: 0,
     vy: 0,
@@ -120,13 +266,13 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
     const rail = railRef.current;
     const el = linkRefs.current[id];
     if (!rail || !el) return null;
-    const railRect = rail.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    if (elRect.height === 0) return null;
-    return {
-      y: elRect.top - railRect.top - rail.clientTop,
-      height: elRect.height,
-    };
+    const height = el.offsetHeight || el.getBoundingClientRect().height;
+    if (height === 0) return null;
+    const y =
+      el.offsetParent === rail
+        ? el.offsetTop - rail.clientTop
+        : el.getBoundingClientRect().top - rail.getBoundingClientRect().top - rail.clientTop;
+    return { y, height };
   }, []);
 
   const applyStabilizerTransform = useCallback(
@@ -149,6 +295,10 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
       state.targetHeight = target.height;
 
       if (!state.initialized || immediate || reduceMotion) {
+        if (rafRef.current !== null) {
+          window.cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
         state.y = target.y;
         state.height = target.height;
         state.vy = 0;
@@ -161,8 +311,8 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
       if (rafRef.current !== null) return;
 
       let lastTime = performance.now();
-      const stiffness = 380;
-      const damping = 36;
+      const stiffness = 480;
+      const damping = 40;
 
       const tick = (now: number) => {
         const dt = Math.min((now - lastTime) / 1000, 0.032);
@@ -204,26 +354,108 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
     [applyStabilizerTransform],
   );
 
-  const lockActiveTo = useCallback((id: string) => {
-    scrollLockRef.current = id;
-    setActiveId(id);
+  const measureLayoutMetrics = useCallback(() => {
+    const docEl = document.documentElement;
+    const maxScroll = Math.max(docEl.scrollHeight - window.innerHeight, 0);
+    const headerHeight = headerRef.current?.getBoundingClientRect().bottom ?? 64;
+    const sectionTops: number[] = [];
 
-    if (scrollLockTimerRef.current !== null) {
-      window.clearTimeout(scrollLockTimerRef.current);
+    for (const { id } of navLinks) {
+      const el = document.getElementById(id);
+      if (el) {
+        sectionTops.push(el.getBoundingClientRect().top + window.scrollY);
+      } else {
+        const prev = sectionTops[sectionTops.length - 1] ?? 0;
+        sectionTops.push(prev);
+      }
     }
 
-    const releaseLock = () => {
-      scrollLockRef.current = null;
-      if (scrollLockTimerRef.current !== null) {
-        window.clearTimeout(scrollLockTimerRef.current);
-        scrollLockTimerRef.current = null;
-      }
-      window.removeEventListener('scrollend', releaseLock);
-    };
+    const { thresholds, clickTargets } = computeSectionThresholds(
+      sectionTops,
+      maxScroll,
+      headerHeight,
+      window.innerHeight,
+    );
+    const boundaries = computeRailBoundaries(
+      ledTrackRef.current,
+      navLinks.map(({ id }) => linkRefs.current[id] ?? null),
+      navLinks.length,
+    );
 
-    window.addEventListener('scrollend', releaseLock, { once: true });
-    scrollLockTimerRef.current = window.setTimeout(releaseLock, 850);
+    return { maxScroll, thresholds, clickTargets, boundaries };
   }, []);
+
+  const clearScrollLockTimers = useCallback(() => {
+    if (scrollLockTimerRef.current !== null) {
+      window.clearTimeout(scrollLockTimerRef.current);
+      scrollLockTimerRef.current = null;
+    }
+    if (scrollEndCleanupRef.current) {
+      scrollEndCleanupRef.current();
+      scrollEndCleanupRef.current = null;
+    }
+  }, []);
+
+  const lockActiveTo = useCallback(
+    (id: string) => {
+      clearScrollLockTimers();
+
+      const index = navLinks.findIndex((link) => link.id === id);
+      const { maxScroll, thresholds, clickTargets, boundaries } = measureLayoutMetrics();
+      const targetY = index >= 0 ? (clickTargets[index] ?? 0) : window.scrollY;
+      const alreadyAtTarget = Math.abs(targetY - window.scrollY) <= 2;
+
+      setActiveId(id);
+
+      if (alreadyAtTarget) {
+        const { activeIndex } = computeScrollSync(
+          window.scrollY,
+          maxScroll,
+          thresholds,
+          boundaries,
+        );
+        scrollLockRef.current =
+          navLinks[activeIndex]?.id === id ? null : { id, animating: false, targetY };
+        return;
+      }
+
+      scrollLockRef.current = { id, animating: true, targetY };
+
+      const finishScrollLock = () => {
+        clearScrollLockTimers();
+        const lock = scrollLockRef.current;
+        if (!lock || lock.id !== id) return;
+
+        const latest = measureLayoutMetrics();
+        const { activeIndex } = computeScrollSync(
+          window.scrollY,
+          latest.maxScroll,
+          latest.thresholds,
+          latest.boundaries,
+        );
+        const computedId = navLinks[activeIndex]?.id;
+        const wasInterrupted = Math.abs(window.scrollY - lock.targetY) > 40;
+
+        if (wasInterrupted || computedId === id) {
+          scrollLockRef.current = null;
+          syncTriggerRef.current?.();
+        } else {
+          // Keep clicked bottom-clamped section (e.g. Bench on tall viewports) until next manual scroll
+          scrollLockRef.current = { id, animating: false, targetY: window.scrollY };
+        }
+      };
+
+      const onScrollEnd = () => finishScrollLock();
+      window.addEventListener('scrollend', onScrollEnd, { once: true });
+      scrollEndCleanupRef.current = () => {
+        window.removeEventListener('scrollend', onScrollEnd);
+      };
+
+      const timeoutMs = reducedMotionRef.current ? 80 : 950;
+      scrollLockTimerRef.current = window.setTimeout(finishScrollLock, timeoutMs);
+    },
+    [clearScrollLockTimers, measureLayoutMetrics],
+  );
 
   useEffect(() => {
     if (!hasActiveNav) return;
@@ -244,6 +476,7 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
       if (rect) {
         animateStabilizerTo(rect, true);
       }
+      syncTriggerRef.current?.();
     });
 
     observer.observe(rail);
@@ -253,106 +486,104 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
   useEffect(() => {
     return () => {
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-      if (scrollLockTimerRef.current !== null) {
-        window.clearTimeout(scrollLockTimerRef.current);
-      }
+      clearScrollLockTimers();
       if (themeActuateTimerRef.current !== null) {
         window.clearTimeout(themeActuateTimerRef.current);
       }
     };
-  }, []);
+  }, [clearScrollLockTimers]);
 
-  // Deterministic scroll-spy that respects click-lock and reliably reaches Contact at page bottom
+  // Synchronized scroll-spy & piecewise LED progress filament
   useEffect(() => {
-    const sectionIds = navLinks.map((l) => l.id);
-    const sectionEls = new Map<string, HTMLElement>();
-    const getSectionEl = (id: string): HTMLElement | null => {
-      let el = sectionEls.get(id) ?? null;
-      if (!el || !el.isConnected) {
-        el = document.getElementById(id);
-        if (el) sectionEls.set(id, el);
-      }
-      return el;
-    };
-
-    const supportsScrollTimeline =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('animation-timeline: scroll()');
-
     let frameId: number | null = null;
 
     const syncFromScroll = () => {
       frameId = null;
 
-      const docEl = document.documentElement;
-      const maxScroll = Math.max(docEl.scrollHeight - window.innerHeight, 0);
+      const { maxScroll, thresholds, boundaries } = measureLayoutMetrics();
+      const { activeIndex, ledProgress } = computeScrollSync(
+        window.scrollY,
+        maxScroll,
+        thresholds,
+        boundaries,
+      );
 
-      if (!supportsScrollTimeline && ledFillRef.current) {
-        const progress =
-          maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
-        ledFillRef.current.style.setProperty('--scroll-progress', progress.toFixed(4));
+      if (ledFillRef.current) {
+        ledFillRef.current.style.setProperty('--scroll-progress', ledProgress.toFixed(4));
       }
 
-      if (scrollLockRef.current !== null) {
-        return;
-      }
-
-      if (window.scrollY <= 40) {
-        setActiveId('hero');
-        return;
-      }
-
-      if (maxScroll > 0 && window.scrollY >= maxScroll - 24) {
-        setActiveId(navLinks[navLinks.length - 1].id);
-        return;
-      }
-
-      const activationLine = Math.max(120, window.innerHeight * 0.32);
-      let current = 'hero';
-
-      for (const id of sectionIds) {
-        const el = getSectionEl(id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= activationLine) {
-          current = id;
+      const lock = scrollLockRef.current;
+      if (lock !== null) {
+        if (!lock.animating && Math.abs(window.scrollY - lock.targetY) > 2) {
+          scrollLockRef.current = null;
+        } else {
+          return;
         }
       }
 
-      setActiveId(current);
+      const nextId = navLinks[activeIndex]?.id ?? 'hero';
+      setActiveId((prev) => (prev === nextId ? prev : nextId));
     };
 
-    const onScroll = () => {
+    const scheduleSync = () => {
       if (frameId === null) {
         frameId = window.requestAnimationFrame(syncFromScroll);
       }
     };
 
-    // Release click-lock early if user manually interrupts scroll with wheel/touch
+    syncTriggerRef.current = scheduleSync;
+
     const releaseLockOnManualInput = () => {
       if (scrollLockRef.current !== null) {
         scrollLockRef.current = null;
-        if (scrollLockTimerRef.current !== null) {
-          window.clearTimeout(scrollLockTimerRef.current);
-          scrollLockTimerRef.current = null;
-        }
+        clearScrollLockTimers();
+        scheduleSync();
       }
     };
 
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (!SCROLL_KEYS.has(event.key)) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      releaseLockOnManualInput();
+    };
+
     syncFromScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
     window.addEventListener('wheel', releaseLockOnManualInput, { passive: true });
     window.addEventListener('touchstart', releaseLockOnManualInput, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
+
+    let docObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      docObserver = new ResizeObserver(scheduleSync);
+      docObserver.observe(document.documentElement);
+      if (document.body) {
+        docObserver.observe(document.body);
+      }
+    }
 
     return () => {
+      syncTriggerRef.current = null;
       if (frameId !== null) window.cancelAnimationFrame(frameId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
       window.removeEventListener('wheel', releaseLockOnManualInput);
       window.removeEventListener('touchstart', releaseLockOnManualInput);
+      window.removeEventListener('keydown', onKeyDown);
+      docObserver?.disconnect();
     };
-  }, []);
+  }, [clearScrollLockTimers, measureLayoutMetrics]);
 
   useEffect(() => {
     if (!isIntroActive) return;
@@ -442,7 +673,7 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
 
   return (
     <>
-      <header data-topbar className="init-header sticky top-0 z-40 border-b border-[var(--theme-border)] bg-[var(--theme-header-bg)] backdrop-blur-md">
+      <header ref={headerRef} data-topbar className="init-header sticky top-0 z-40 border-b border-[var(--theme-border)] bg-[var(--theme-header-bg)] backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6">
           <a
             href="#hero"
@@ -624,7 +855,7 @@ export const Navbar: FC<NavbarProps> = ({ onOpenPalette }) => {
         })}
 
         {/* Vertical scroll-driven LED progress filament */}
-        <div className="switch-rail-led-track" aria-hidden="true">
+        <div ref={ledTrackRef} className="switch-rail-led-track" aria-hidden="true">
           <div ref={ledFillRef} className="switch-rail-led-fill" />
         </div>
       </nav>

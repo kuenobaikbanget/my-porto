@@ -210,6 +210,7 @@ html[data-theme-transition] *::after {
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 4.25rem;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -432,6 +433,174 @@ html[data-theme-transition] *::after {
     }
   }
 
+  /* Portal65 Keyboard Sound Test CAVA Spectrum & Scrub Track */
+  .soundtest-waveform {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    width: 100%;
+    height: 34px;
+    padding: 1px 2px 0;
+    border-radius: 8px;
+  }
+
+  .soundtest-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2px;
+    width: 100%;
+    height: 28px;
+  }
+
+  .soundtest-col {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    flex: 1 1 0%;
+    min-width: 1px;
+    max-width: 6px;
+    height: 28px;
+  }
+
+  .soundtest-bar {
+    display: block;
+    width: 100%;
+    height: 28px;
+    border-radius: 9999px 9999px 2px 2px;
+    background-color: var(--theme-border-strong);
+    background-image: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--soundtest-bar-color, var(--theme-border-strong)) 72%, transparent),
+      var(--soundtest-bar-color, var(--theme-border-strong))
+    );
+    opacity: 0.56;
+    transform-origin: bottom;
+    transition:
+      background-color 220ms ease,
+      opacity 220ms ease;
+  }
+
+  .soundtest-waveform[data-playing="true"] .soundtest-bar,
+  .soundtest-waveform[data-settling="true"] .soundtest-bar {
+    will-change: transform, opacity;
+    transition:
+      background-color 220ms ease,
+      opacity 120ms linear;
+  }
+
+  .soundtest-bar[data-played="true"] {
+    opacity: 0.88;
+  }
+
+  .soundtest-bar[data-head="true"] {
+    opacity: 1;
+    box-shadow: 0 0 8px var(--theme-accent-butter-border);
+  }
+
+  .soundtest-peak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: color-mix(
+      in srgb,
+      var(--soundtest-bar-color, var(--theme-accent-butter-dot)) 76%,
+      var(--theme-ink-primary)
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .soundtest-waveform[data-playing="true"] .soundtest-peak,
+  .soundtest-waveform[data-settling="true"] .soundtest-peak {
+    will-change: transform, opacity;
+  }
+
+  .soundtest-scrub-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 5px;
+    width: 1.5px;
+    border-radius: 9999px;
+    background-color: var(--theme-ink-legend);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity 120ms ease;
+  }
+
+  .soundtest-progress-track {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--theme-border-strong) 45%, transparent);
+    overflow: hidden;
+  }
+
+  .soundtest-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: linear-gradient(
+      90deg,
+      var(--theme-accent-mint-dot),
+      var(--theme-accent-butter-dot)
+    );
+  }
+
+  .soundtest-waveform[data-playing="true"] .soundtest-progress-fill {
+    will-change: transform;
+  }
+
+  @media (max-width: 420px) {
+    .soundtest-bars {
+      gap: 1.5px;
+    }
+  }
+
+  .soundtest-range {
+    position: absolute;
+    inset: -2px 0;
+    z-index: 2;
+    width: 100%;
+    height: calc(100% + 4px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .soundtest-range:focus-visible + .soundtest-waveform {
+    outline: 2px solid var(--theme-accent-mint);
+    outline-offset: 2px;
+  }
+
+  .modal-feed-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-border-strong) transparent;
+  }
+
+  .modal-feed-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .modal-feed-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .modal-feed-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--theme-border-strong);
+    border-radius: 9999px;
+  }
+
   /* Scroll reveal animation */
   .reveal-block {
     opacity: 0;
@@ -607,13 +776,6 @@ html[data-theme-transition] *::after {
     will-change: transform;
   }
 
-  @supports (animation-timeline: scroll()) {
-    .switch-rail-led-fill {
-      animation: switch-led-scroll linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-
   /* Hero GPA Badge Playful Popup */
   .gpa-popup {
     --squash-y: -6px;
@@ -644,15 +806,6 @@ html[data-theme-transition] *::after {
     background-color: var(--theme-keycap);
     border-top: 1px solid var(--theme-accent-butter-border);
     border-left: 1px solid var(--theme-accent-butter-border);
-  }
-}
-
-@keyframes switch-led-scroll {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
   }
 }
 
@@ -1224,12 +1377,14 @@ html[data-intro="reveal"] #activity {
   .switch-tooltip,
   .novelty-tooltip,
   .gpa-popup,
-  .theme-switch-icon {
+  .theme-switch-icon,
+  .soundtest-bar,
+  .soundtest-scrub-cursor {
     transition: none;
   }
 
-  .switch-rail-led-fill {
-    animation: none;
+  .soundtest-peak {
+    display: none;
   }
 
   .tty-cursor,

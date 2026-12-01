@@ -9,11 +9,12 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { LuExpand, LuX } from 'react-icons/lu';
-import { hobbiesData, type HobbyCategory } from '../data/hobbies';
+import { LuExpand, LuLayers, LuX } from 'react-icons/lu';
+import { hobbiesData, type HobbyCategory, type HobbyImage } from '../data/hobbies';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useHyprPresence } from '../hooks/useHyprPresence';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
+import { KeyboardSoundTestBar } from './KeyboardSoundTestBar';
 import { SectionHeader } from './SectionHeader';
 
 const GALLERY_RESIZE_DURATION_MS = 300;
@@ -109,7 +110,7 @@ export const HobbiesBento: FC = () => {
     () => new Set(['keyboards']),
   );
   const [switchEpoch, setSwitchEpoch] = useState(0);
-  const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<HobbyImage | null>(null);
   const { isMounted, isClosing, displayValue: activeImage } = useHyprPresence(lightboxImage);
   const { ref, isVisible } = useRevealOnScroll<HTMLElement>();
 
@@ -333,40 +334,58 @@ export const HobbiesBento: FC = () => {
                 role="tabpanel"
                 aria-labelledby={getTabId(cat.key)}
                 hidden={!isPanelActive}
-                className="grid grid-cols-2 gap-3 pb-1 sm:grid-cols-4"
+                className="pb-1"
               >
-                {shouldRenderImages
-                  ? cat.images.map((img, idx) => (
-                      <button
-                        key={img.src}
-                        type="button"
-                        onClick={() => setLightboxImage(img)}
-                        style={
-                          shouldAnimatePop
-                            ? ({ '--hobby-stagger': `${idx * 45}ms` } as CSSProperties)
-                            : undefined
-                        }
-                        className={`group relative aspect-[4/3] min-h-[44px] cursor-pointer overflow-hidden rounded-xl border border-[var(--theme-border)] bg-[var(--theme-well)] text-left shadow-[0_3px_0_var(--theme-bevel)] transition-colors hover:border-[var(--theme-accent-pink-border)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent-mint)] motion-reduce:transition-none ${
-                          shouldAnimatePop ? 'hobby-card-pop' : ''
-                        }`}
-                        aria-label={`View larger photo: ${img.alt}`}
-                      >
-                        <img
-                          src={img.src}
-                          alt={img.alt}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                        />
-                        <span
-                          className="absolute right-2 bottom-2 inline-flex items-center justify-center rounded-lg border border-[var(--theme-border-strong)] bg-[var(--theme-housing)]/90 p-1.5 text-[var(--theme-ink-primary)] opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
-                          aria-hidden="true"
-                        >
-                          <LuExpand className="h-3.5 w-3.5" />
-                        </span>
-                      </button>
-                    ))
-                  : null}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {shouldRenderImages
+                    ? cat.images.map((img, idx) => {
+                        const slideCount = img.slides?.length ?? 1;
+                        return (
+                          <button
+                            key={img.src}
+                            type="button"
+                            onClick={() => setLightboxImage(img)}
+                            style={
+                              shouldAnimatePop
+                                ? ({ '--hobby-stagger': `${idx * 45}ms` } as CSSProperties)
+                                : undefined
+                            }
+                            className={`group relative aspect-[4/3] min-h-[44px] cursor-pointer overflow-hidden rounded-xl border border-[var(--theme-border)] bg-[var(--theme-well)] text-left shadow-[0_3px_0_var(--theme-bevel)] transition-colors hover:border-[var(--theme-accent-pink-border)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent-mint)] motion-reduce:transition-none ${
+                              shouldAnimatePop ? 'hobby-card-pop' : ''
+                            }`}
+                            aria-label={
+                              slideCount > 1
+                                ? `Open gallery post: ${img.title ?? img.alt} (${slideCount} photos${img.soundTest ? ' & sound test' : ''})`
+                                : `View larger photo: ${img.alt}`
+                            }
+                          >
+                            <img
+                              src={img.src}
+                              alt={img.alt}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                            />
+                            {slideCount > 1 ? (
+                              <span
+                                className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md border border-[var(--theme-border-strong)] bg-[var(--theme-housing)]/90 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--theme-ink-primary)]"
+                                aria-hidden="true"
+                              >
+                                <LuLayers className="h-3 w-3" />
+                                <span>{slideCount}</span>
+                              </span>
+                            ) : null}
+                            <span
+                              className="absolute right-2 bottom-2 inline-flex items-center justify-center rounded-lg border border-[var(--theme-border-strong)] bg-[var(--theme-housing)]/90 p-1.5 text-[var(--theme-ink-primary)] opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
+                              aria-hidden="true"
+                            >
+                              <LuExpand className="h-3.5 w-3.5" />
+                            </span>
+                          </button>
+                        );
+                      })
+                    : null}
+                </div>
               </div>
             );
           })}
@@ -376,45 +395,105 @@ export const HobbiesBento: FC = () => {
       {/* Lightbox Modal (portaled to body so section reveal transform never traps it under Navbar) */}
       {isMounted && activeImage && typeof document !== 'undefined'
         ? createPortal(
-            <div
-              className={`fixed inset-0 z-[100] flex items-center justify-center bg-[var(--theme-backdrop)] p-4 backdrop-blur-[3px] ${
-                isClosing ? 'hypr-backdrop-out' : 'hypr-backdrop-in'
-              }`}
-              aria-hidden={isClosing || undefined}
-              onClick={closeLightbox}
-            >
-              <div
-                ref={lightboxRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label={activeImage.alt}
-                className={`bento-card modal-surface relative max-h-[90vh] max-w-3xl overflow-hidden p-3 ${
-                  isClosing ? 'hypr-modal-out' : 'hypr-modal-in'
-                }`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="mb-2 flex items-center justify-between gap-4 px-1">
-                  <span className="font-mono text-xs text-[var(--theme-ink-muted)]">
-                    {activeImage.alt}
-                  </span>
-                  <button
-                    ref={lightboxCloseRef}
-                    type="button"
-                    onClick={closeLightbox}
-                    className="keycap min-h-[44px] min-w-[44px] p-2 text-xs text-[var(--theme-ink-primary)] sm:min-h-[36px] sm:min-w-[36px] sm:p-1.5"
-                    aria-label="Close photo preview"
+            (() => {
+              const modalSlides =
+                activeImage.slides && activeImage.slides.length > 0
+                  ? activeImage.slides
+                  : [{ src: activeImage.src, alt: activeImage.alt }];
+              const isMultiSlide = modalSlides.length > 1;
+              const modalHeading = activeImage.title ?? activeImage.alt;
+
+              return (
+                <div
+                  className={`fixed inset-0 z-[100] flex items-center justify-center bg-[var(--theme-backdrop)] p-3 backdrop-blur-[3px] sm:p-4 ${
+                    isClosing ? 'hypr-backdrop-out' : 'hypr-backdrop-in'
+                  }`}
+                  aria-hidden={isClosing || undefined}
+                  onClick={closeLightbox}
+                >
+                  <div
+                    ref={lightboxRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={modalHeading}
+                    className={`bento-card modal-surface relative flex max-h-[90dvh] w-full flex-col overflow-hidden ${
+                      isMultiSlide ? 'max-w-xl' : 'max-w-3xl'
+                    } ${isClosing ? 'hypr-modal-out' : 'hypr-modal-in'}`}
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    <LuX className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--theme-border)]/80 px-4 py-2.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate font-mono text-xs font-medium text-[var(--theme-ink-primary)]">
+                          {modalHeading}
+                        </span>
+                        {isMultiSlide ? (
+                          <span className="shrink-0 rounded-md border border-[var(--theme-border)] bg-[var(--theme-well)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--theme-ink-legend)]">
+                            {modalSlides.length} photos
+                          </span>
+                        ) : null}
+                      </div>
+                      <button
+                        ref={lightboxCloseRef}
+                        type="button"
+                        onClick={closeLightbox}
+                        className="keycap min-h-[44px] min-w-[44px] shrink-0 p-2 text-xs text-[var(--theme-ink-primary)] sm:min-h-[36px] sm:min-w-[36px] sm:p-1.5"
+                        aria-label="Close photo preview"
+                      >
+                        <LuX className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    {isMultiSlide ? (
+                      <div
+                        className="modal-feed-scroll flex-1 space-y-3 overflow-y-auto p-3 sm:p-4"
+                        tabIndex={0}
+                        aria-label={`${modalHeading} vertical gallery`}
+                      >
+                        {modalSlides.map((slide, idx) => (
+                          <figure
+                            key={slide.src}
+                            className="relative overflow-hidden rounded-xl border border-[var(--theme-border)] bg-[var(--theme-well)]"
+                          >
+                            <img
+                              src={slide.src}
+                              alt={slide.alt}
+                              decoding="async"
+                              className="block w-full object-cover"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-2.5 right-2.5 rounded-md border border-[var(--theme-border-strong)] bg-[var(--theme-housing)]/90 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[var(--theme-ink-primary)]"
+                            >
+                              {String(idx + 1).padStart(2, '0')} /{' '}
+                              {String(modalSlides.length).padStart(2, '0')}
+                            </span>
+                          </figure>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-3">
+                        <img
+                          src={modalSlides[0].src}
+                          alt={modalSlides[0].alt}
+                          decoding="async"
+                          className="max-h-[76vh] w-full rounded-xl object-contain"
+                        />
+                      </div>
+                    )}
+
+                    {activeImage.soundTest ? (
+                      <div className="shrink-0 border-t border-[var(--theme-border)]/80 bg-[var(--theme-housing)] px-3 py-2.5 sm:px-4">
+                        <KeyboardSoundTestBar
+                          soundTest={activeImage.soundTest}
+                          isTabActive={Boolean(lightboxImage) && !isClosing}
+                          variant="modal"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
-                <img
-                  src={activeImage.src}
-                  alt={activeImage.alt}
-                  decoding="async"
-                  className="max-h-[76vh] w-full rounded-xl object-contain"
-                />
-              </div>
-            </div>,
+              );
+            })(),
             document.body,
           )
         : null}

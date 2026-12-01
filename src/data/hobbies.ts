@@ -1,16 +1,61 @@
+import portal65Detail from '../assets/images/portal65-detail.webp';
+import portal65Weight from '../assets/images/portal65-weight.webp';
+import portal65Mp3 from '../assets/sounds/portal65-soundtest.mp3';
+import portal65Ogg from '../assets/sounds/portal65-soundtest.ogg';
+
+export interface HobbySoundTest {
+  board: string;
+  label: string;
+  durationSec: number;
+  waveform: readonly number[];
+  sources: {
+    ogg: string;
+    mp3: string;
+  };
+}
+
+export interface HobbyImageSlide {
+  src: string;
+  alt: string;
+}
+
+export interface HobbyImage {
+  src: string;
+  alt: string;
+  title?: string;
+  slides?: HobbyImageSlide[];
+  soundTest?: HobbySoundTest;
+}
+
 export interface HobbyCategory {
   key: 'keyboards' | 'mice' | 'coffee' | 'cassettes';
   label: string;
   note: string;
-  images: { src: string; alt: string }[];
+  images: HobbyImage[];
 }
+
+const PORTAL65_SOUND_TEST: HobbySoundTest = {
+  board: 'Portal65',
+  label: 'Typing sound test',
+  durationSec: 22,
+  waveform: [
+    0.27, 0.42, 0.77, 0.95, 0.75, 0.89, 0.8, 0.82, 0.87, 0.78, 0.78, 0.87,
+    1.0, 1.0, 0.72, 0.99, 0.77, 0.74, 0.84, 0.95, 0.85, 0.68, 0.96, 0.83,
+    0.79, 0.86, 0.89, 0.82, 0.84, 0.91, 0.89, 0.75, 0.94, 0.75, 0.8, 0.86,
+    0.92, 0.78, 0.44, 0.75, 0.74, 0.66, 0.79, 0.75, 0.81, 0.86, 0.87, 0.89,
+  ],
+  sources: {
+    ogg: portal65Ogg,
+    mp3: portal65Mp3,
+  },
+};
 
 const imageModules = import.meta.glob('../assets/images/hobi*.webp', {
   eager: true,
   import: 'default',
 }) as Record<string, string>;
 
-function collectImages(prefix: string, label: string): { src: string; alt: string }[] {
+function collectImages(prefix: string, label: string): HobbyImage[] {
   return Object.entries(imageModules)
     .filter(([path]) => path.includes(`/${prefix}`))
     .sort((a, b) => a[0].localeCompare(b[0]))
@@ -20,12 +65,41 @@ function collectImages(prefix: string, label: string): { src: string; alt: strin
     }));
 }
 
+function buildKeyboardImages(): HobbyImage[] {
+  const images = collectImages('hobikeyboard', 'Mechanical keyboard');
+  if (images.length === 0) return images;
+
+  const [cover, ...rest] = images;
+  const portalPost: HobbyImage = {
+    src: cover.src,
+    alt: 'Portal65 custom mechanical keyboard — top view',
+    title: 'Portal65 · Custom 65%',
+    soundTest: PORTAL65_SOUND_TEST,
+    slides: [
+      {
+        src: cover.src,
+        alt: 'Portal65 custom mechanical keyboard — top view on deskmat',
+      },
+      {
+        src: portal65Detail,
+        alt: 'Portal65 close-up — Esc, Tab, and keycap legends',
+      },
+      {
+        src: portal65Weight,
+        alt: 'Portal65 underside weight & deskmat angle',
+      },
+    ],
+  };
+
+  return [portalPost, ...rest];
+}
+
 export const hobbiesData: HobbyCategory[] = [
   {
     key: 'keyboards',
     label: 'Keyboards',
     note: 'Custom mechanical boards, tactile switches, and custom keycap colorway setups.',
-    images: collectImages('hobikeyboard', 'Mechanical keyboard'),
+    images: buildKeyboardImages(),
   },
   {
     key: 'mice',
