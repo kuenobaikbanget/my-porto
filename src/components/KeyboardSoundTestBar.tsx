@@ -514,7 +514,7 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
           <span>{isBuffering ? 'Loading' : isPlaying ? 'Pause' : 'Listen'}</span>
         </button>
 
-        <div className="min-w-0 flex-1">
+        <div className="@container min-w-0 flex-1">
           <div className="mb-1 flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span
@@ -527,7 +527,7 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
               />
               <span className="truncate font-mono text-xs text-[var(--theme-ink-primary)]">
                 <span className="font-semibold">{soundTest.board}</span>
-                <span className="hidden sm:inline">
+                <span className="hidden @[275px]:inline">
                   <span className="mx-1.5 text-[var(--theme-ink-legend)]" aria-hidden="true">
                     ·
                   </span>

@@ -19,10 +19,18 @@ export interface HobbyImageSlide {
   alt: string;
 }
 
+export interface HobbySpecItem {
+  label: string;
+  value: string;
+  accent?: 'mint' | 'butter' | 'pink' | 'sky';
+}
+
 export interface HobbyImage {
   src: string;
   alt: string;
   title?: string;
+  caption?: string;
+  specs?: readonly HobbySpecItem[];
   slides?: HobbyImageSlide[];
   soundTest?: HobbySoundTest;
 }
@@ -33,6 +41,21 @@ export interface HobbyCategory {
   note: string;
   images: HobbyImage[];
 }
+
+const PORTAL65_SPECS: readonly HobbySpecItem[] = [
+  { label: 'Kit', value: 'Portal65', accent: 'mint' },
+  { label: 'Layout', value: '65%' },
+  { label: 'Switches', value: 'Gateron Yellow KS-3X47', accent: 'butter' },
+  { label: 'Keycaps', value: 'GMK Yuri 2', accent: 'pink' },
+  { label: 'Plate', value: 'Carbon Fiber' },
+  { label: 'Stabilizers', value: 'TX Clip-in' },
+];
+
+const FAKEKL_SPECS: readonly HobbySpecItem[] = [
+  { label: 'Kit', value: 'FakeKL', accent: 'mint' },
+  { label: 'Switches', value: 'Gateron KS3 Black', accent: 'butter' },
+  { label: 'Keycaps', value: 'NovelKeys Cherry Taro', accent: 'pink' },
+];
 
 const PORTAL65_SOUND_TEST: HobbySoundTest = {
   board: 'Portal65',
@@ -69,11 +92,12 @@ function buildKeyboardImages(): HobbyImage[] {
   const images = collectImages('hobikeyboard', 'Mechanical keyboard');
   if (images.length === 0) return images;
 
-  const [cover, ...rest] = images;
+  const [cover, second, ...rest] = images;
   const portalPost: HobbyImage = {
     src: cover.src,
     alt: 'Portal65 custom mechanical keyboard — top view',
     title: 'Portal65 · Custom 65%',
+    specs: PORTAL65_SPECS,
     soundTest: PORTAL65_SOUND_TEST,
     slides: [
       {
@@ -91,7 +115,16 @@ function buildKeyboardImages(): HobbyImage[] {
     ],
   };
 
-  return [portalPost, ...rest];
+  if (!second) return [portalPost];
+
+  const fakeKlPost: HobbyImage = {
+    src: second.src,
+    alt: 'FakeKL custom mechanical keyboard with NovelKeys Cherry Taro keycaps',
+    title: 'FakeKL',
+    specs: FAKEKL_SPECS,
+  };
+
+  return [portalPost, fakeKlPost, ...rest];
 }
 
 export const hobbiesData: HobbyCategory[] = [

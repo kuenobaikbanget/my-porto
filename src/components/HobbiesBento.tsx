@@ -9,8 +9,19 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { LuExpand, LuLayers, LuX } from 'react-icons/lu';
-import { hobbiesData, type HobbyCategory, type HobbyImage } from '../data/hobbies';
+import {
+  LuChevronLeft,
+  LuChevronRight,
+  LuExpand,
+  LuLayers,
+  LuX,
+} from 'react-icons/lu';
+import {
+  hobbiesData,
+  type HobbyCategory,
+  type HobbyImage,
+  type HobbySpecItem,
+} from '../data/hobbies';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useHyprPresence } from '../hooks/useHyprPresence';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
@@ -19,6 +30,13 @@ import { SectionHeader } from './SectionHeader';
 
 const GALLERY_RESIZE_DURATION_MS = 300;
 const GALLERY_RESIZE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+const SPEC_ACCENT_DOT_CLASS: Record<NonNullable<HobbySpecItem['accent']>, string> = {
+  mint: 'bg-[var(--theme-accent-mint-dot)]',
+  butter: 'bg-[var(--theme-accent-butter-dot)]',
+  pink: 'bg-[var(--theme-accent-pink-dot)]',
+  sky: 'bg-[var(--theme-accent-sky-dot)]',
+};
 
 const HobbyNoveltyIcon: Record<HobbyCategory['key'], FC<{ className?: string }>> = {
   keyboards: ({ className }) => (
@@ -111,6 +129,7 @@ export const HobbiesBento: FC = () => {
   );
   const [switchEpoch, setSwitchEpoch] = useState(0);
   const [lightboxImage, setLightboxImage] = useState<HobbyImage | null>(null);
+  const [slideIndex, setSlideIndex] = useState(0);
   const { isMounted, isClosing, displayValue: activeImage } = useHyprPresence(lightboxImage);
   const { ref, isVisible } = useRevealOnScroll<HTMLElement>();
 
@@ -121,6 +140,7 @@ export const HobbiesBento: FC = () => {
   const prevHeightRef = useRef<number | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   const selectTab = useCallback(
     (key: HobbyCategory['key']) => {
@@ -204,6 +224,11 @@ export const HobbiesBento: FC = () => {
       window.clearTimeout(fallbackTimer);
     };
   }, [activeTab]);
+
+  const openLightbox = useCallback((img: HobbyImage) => {
+    setSlideIndex(0);
+    setLightboxImage(img);
+  }, []);
 
   const closeLightbox = useCallback(() => {
     setLightboxImage(null);
@@ -344,7 +369,7 @@ export const HobbiesBento: FC = () => {
                           <button
                             key={img.src}
                             type="button"
-                            onClick={() => setLightboxImage(img)}
+                            onClick={() => openLightbox(img)}
                             style={
                               shouldAnimatePop
                                 ? ({ '--hobby-stagger': `${idx * 45}ms` } as CSSProperties)
@@ -356,7 +381,9 @@ export const HobbiesBento: FC = () => {
                             aria-label={
                               slideCount > 1
                                 ? `Open gallery post: ${img.title ?? img.alt} (${slideCount} photos${img.soundTest ? ' & sound test' : ''})`
-                                : `View larger photo: ${img.alt}`
+                                : img.specs?.length
+                                  ? `Open build post: ${img.title ?? img.alt}`
+                                  : `View larger photo: ${img.alt}`
                             }
                           >
                             <img
@@ -401,7 +428,80 @@ export const HobbiesBento: FC = () => {
                   ? activeImage.slides
                   : [{ src: activeImage.src, alt: activeImage.alt }];
               const isMultiSlide = modalSlides.length > 1;
+              const safeSlideIndex = Math.min(slideIndex, modalSlides.length - 1);
+              const activeSlide = modalSlides[safeSlideIndex];
+              const specsList = activeImage.specs ?? [];
+              const hasBuildSidebar =
+                specsList.length > 0 ||
+                Boolean(activeImage.caption) ||
+                Boolean(activeImage.soundTest);
+              const isSplitPost = hasBuildSidebar;
               const modalHeading = activeImage.title ?? activeImage.alt;
+
+              const goPrevSlide = () => {
+                setSlideIndex((prev) => (prev - 1 + modalSlides.length) % modalSlides.length);
+              };
+
+              const goNextSlide = () => {
+                setSlideIndex((prev) => (prev + 1) % modalSlides.length);
+              };
+
+              const handleMediaKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+                if (!isMultiSlide) return;
+                if (event.key === 'ArrowLeft') {
+                  event.preventDefault();
+                  goPrevSlide();
+                } else if (event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  goNextSlide();
+                }
+              };
+
+              if (!isSplitPost && !isMultiSlide) {
+                return (
+                  <div
+                    className={`fixed inset-0 z-[100] flex items-center justify-center bg-[var(--theme-backdrop)] p-3 backdrop-blur-[3px] sm:p-4 ${
+                      isClosing ? 'hypr-backdrop-out' : 'hypr-backdrop-in'
+                    }`}
+                    aria-hidden={isClosing || undefined}
+                    onClick={closeLightbox}
+                  >
+                    <div
+                      ref={lightboxRef}
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label={modalHeading}
+                      className={`bento-card modal-surface relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden ${
+                        isClosing ? 'hypr-modal-out' : 'hypr-modal-in'
+                      }`}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--theme-border)]/80 px-4 py-2.5">
+                        <span className="truncate font-mono text-xs font-medium text-[var(--theme-ink-primary)]">
+                          {modalHeading}
+                        </span>
+                        <button
+                          ref={lightboxCloseRef}
+                          type="button"
+                          onClick={closeLightbox}
+                          className="keycap min-h-[44px] min-w-[44px] shrink-0 p-2 text-xs text-[var(--theme-ink-primary)] sm:min-h-[36px] sm:min-w-[36px] sm:p-1.5"
+                          aria-label="Close photo preview"
+                        >
+                          <LuX className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="p-3">
+                        <img
+                          src={activeSlide.src}
+                          alt={activeSlide.alt}
+                          decoding="async"
+                          className="max-h-[76vh] w-full rounded-xl object-contain"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <div
@@ -416,12 +516,19 @@ export const HobbiesBento: FC = () => {
                     role="dialog"
                     aria-modal="true"
                     aria-label={modalHeading}
-                    className={`bento-card modal-surface relative flex max-h-[90dvh] w-full flex-col overflow-hidden ${
-                      isMultiSlide ? 'max-w-xl' : 'max-w-3xl'
+                    className={`bento-card modal-surface relative grid max-h-[90dvh] w-full max-w-xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden ${
+                      isSplitPost
+                        ? `${isMultiSlide ? 'md:h-[min(82dvh,600px)]' : 'md:max-h-[84dvh]'} md:max-w-4xl md:grid-cols-[minmax(0,1.3fr)_minmax(340px,1fr)]`
+                        : 'md:max-w-2xl'
                     } ${isClosing ? 'hypr-modal-out' : 'hypr-modal-in'}`}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--theme-border)]/80 px-4 py-2.5">
+                    {/* Header: top bar on mobile, top of right column on desktop */}
+                    <div
+                      className={`flex shrink-0 items-center justify-between gap-3 border-b border-[var(--theme-border)]/80 px-4 py-2.5 ${
+                        isSplitPost ? 'md:col-start-2 md:row-start-1' : ''
+                      }`}
+                    >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="truncate font-mono text-xs font-medium text-[var(--theme-ink-primary)]">
                           {modalHeading}
@@ -443,46 +550,164 @@ export const HobbiesBento: FC = () => {
                       </button>
                     </div>
 
-                    {isMultiSlide ? (
+                    {/* Mobile scroll wrapper (dissolved via md:contents on desktop) */}
+                    <div className="modal-feed-scroll min-h-0 overflow-y-auto md:contents">
+                      {/* Media Carousel Stage */}
                       <div
-                        className="modal-feed-scroll flex-1 space-y-3 overflow-y-auto p-3 sm:p-4"
-                        tabIndex={0}
-                        aria-label={`${modalHeading} vertical gallery`}
+                        className={`flex flex-col bg-[var(--theme-well)] ${
+                          isSplitPost
+                            ? 'md:col-start-1 md:row-span-3 md:row-start-1 md:min-h-0 md:border-r md:border-[var(--theme-border)]/80'
+                            : 'min-h-0'
+                        }`}
+                        onKeyDown={handleMediaKeyDown}
                       >
-                        {modalSlides.map((slide, idx) => (
-                          <figure
-                            key={slide.src}
-                            className="relative overflow-hidden rounded-xl border border-[var(--theme-border)] bg-[var(--theme-well)]"
-                          >
-                            <img
-                              src={slide.src}
-                              alt={slide.alt}
-                              decoding="async"
-                              className="block w-full object-cover"
-                            />
-                            <span
-                              aria-hidden="true"
-                              className="absolute top-2.5 right-2.5 rounded-md border border-[var(--theme-border-strong)] bg-[var(--theme-housing)]/90 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[var(--theme-ink-primary)]"
-                            >
-                              {String(idx + 1).padStart(2, '0')} /{' '}
-                              {String(modalSlides.length).padStart(2, '0')}
-                            </span>
-                          </figure>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="p-3">
-                        <img
-                          src={modalSlides[0].src}
-                          alt={modalSlides[0].alt}
-                          decoding="async"
-                          className="max-h-[76vh] w-full rounded-xl object-contain"
-                        />
-                      </div>
-                    )}
+                        <div
+                          className={`relative flex items-center justify-center overflow-hidden p-3 md:min-h-0 md:flex-1 ${
+                            isMultiSlide
+                              ? 'h-[260px] sm:h-[320px] md:h-auto'
+                              : 'h-[260px] sm:h-[320px] md:h-auto md:max-h-[72dvh]'
+                          }`}
+                          onTouchStart={(e) => {
+                            touchStartXRef.current = e.changedTouches[0]?.clientX ?? null;
+                          }}
+                          onTouchEnd={(e) => {
+                            if (!isMultiSlide || touchStartXRef.current === null) return;
+                            const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+                            const deltaX = endX - touchStartXRef.current;
+                            touchStartXRef.current = null;
+                            if (Math.abs(deltaX) > 40) {
+                              if (deltaX < 0) goNextSlide();
+                              else goPrevSlide();
+                            }
+                          }}
+                        >
+                          <img
+                            src={activeSlide.src}
+                            alt={activeSlide.alt}
+                            decoding="async"
+                            className="max-h-full max-w-full rounded-xl object-contain"
+                          />
 
+                          {isMultiSlide ? (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-3 right-3 rounded-md border border-[var(--theme-border-strong)] bg-[var(--theme-housing)]/90 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[var(--theme-ink-primary)]"
+                              >
+                                {String(safeSlideIndex + 1).padStart(2, '0')} /{' '}
+                                {String(modalSlides.length).padStart(2, '0')}
+                              </span>
+
+                              <button
+                                type="button"
+                                onClick={goPrevSlide}
+                                aria-label="Previous photo"
+                                className="keycap absolute top-1/2 left-3 min-h-[38px] min-w-[38px] -translate-y-1/2 bg-[var(--theme-housing)]/90 p-1.5 text-[var(--theme-ink-primary)]"
+                              >
+                                <LuChevronLeft className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={goNextSlide}
+                                aria-label="Next photo"
+                                className="keycap absolute top-1/2 right-3 min-h-[38px] min-w-[38px] -translate-y-1/2 bg-[var(--theme-housing)]/90 p-1.5 text-[var(--theme-ink-primary)]"
+                              >
+                                <LuChevronRight className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </>
+                          ) : null}
+                        </div>
+
+                        {isMultiSlide ? (
+                          <div
+                            className="flex shrink-0 items-center justify-center gap-2 border-t border-[var(--theme-border)]/70 bg-[var(--theme-housing)]/65 px-3 py-2"
+                            role="group"
+                            aria-label="Photo thumbnails"
+                          >
+                            {modalSlides.map((slide, idx) => {
+                              const isActiveSlide = idx === safeSlideIndex;
+                              return (
+                                <button
+                                  key={slide.src}
+                                  type="button"
+                                  onClick={() => setSlideIndex(idx)}
+                                  aria-label={`View photo ${idx + 1} of ${modalSlides.length}`}
+                                  aria-current={isActiveSlide ? 'true' : undefined}
+                                  className={`relative h-9 w-12 overflow-hidden rounded-lg border transition-opacity focus-visible:outline-2 focus-visible:outline-[var(--theme-accent-mint)] ${
+                                    isActiveSlide
+                                      ? 'border-[var(--theme-accent-mint)] opacity-100 ring-1 ring-[var(--theme-accent-mint)]'
+                                      : 'border-[var(--theme-border-strong)] opacity-55 hover:opacity-90'
+                                  }`}
+                                >
+                                  <img
+                                    src={slide.src}
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="h-full w-full object-cover"
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {/* Build Specs / Caption Panel */}
+                      {specsList.length > 0 || activeImage.caption ? (
+                        <div className="border-t border-[var(--theme-border)]/80 px-4 py-3.5 md:col-start-2 md:row-start-2 md:min-h-0 md:overflow-y-auto md:border-t-0 md:modal-feed-scroll">
+                          {specsList.length > 0 ? (
+                            <div className="recessed-well rounded-xl px-3.5 py-2">
+                              <dl className="divide-y divide-[var(--theme-border)]/45">
+                                {specsList.map((spec) => {
+                                  const isPlaceholder = spec.value === 'TBD';
+                                  return (
+                                    <div
+                                      key={spec.label}
+                                      className="flex items-baseline justify-between gap-4 py-2 first:pt-1 last:pb-1"
+                                    >
+                                      <dt className="flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--theme-ink-legend)]">
+                                        {spec.accent ? (
+                                          <span
+                                            aria-hidden="true"
+                                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${SPEC_ACCENT_DOT_CLASS[spec.accent]}`}
+                                          />
+                                        ) : null}
+                                        <span>{spec.label}</span>
+                                      </dt>
+                                      <dd
+                                        className={`text-right font-mono text-xs font-medium ${
+                                          isPlaceholder
+                                            ? 'italic text-[var(--theme-ink-legend)]'
+                                            : 'text-[var(--theme-ink-primary)]'
+                                        }`}
+                                      >
+                                        {spec.value}
+                                      </dd>
+                                    </div>
+                                  );
+                                })}
+                              </dl>
+                            </div>
+                          ) : null}
+
+                          {activeImage.caption ? (
+                            <p className="mt-3 text-xs leading-relaxed text-[var(--theme-ink-muted)]">
+                              {activeImage.caption}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : isSplitPost ? (
+                        <div className="hidden md:col-start-2 md:row-start-2 md:block" />
+                      ) : null}
+                    </div>
+
+                    {/* Sticky Sound Test Footer */}
                     {activeImage.soundTest ? (
-                      <div className="shrink-0 border-t border-[var(--theme-border)]/80 bg-[var(--theme-housing)] px-3 py-2.5 sm:px-4">
+                      <div
+                        className={`shrink-0 border-t border-[var(--theme-border)]/80 bg-[var(--theme-housing)] px-3 py-2.5 sm:px-4 ${
+                          isSplitPost ? 'md:col-start-2 md:row-start-3' : ''
+                        }`}
+                      >
                         <KeyboardSoundTestBar
                           soundTest={activeImage.soundTest}
                           isTabActive={Boolean(lightboxImage) && !isClosing}
