@@ -10,9 +10,11 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  LuArrowUpRight,
   LuChevronLeft,
   LuChevronRight,
   LuExpand,
+  LuGithub,
   LuLayers,
   LuX,
 } from 'react-icons/lu';
@@ -80,6 +82,18 @@ const HobbyNoveltyIcon: Record<HobbyCategory['key'], FC<{ className?: string }>>
       <circle cx="10.2" cy="14.5" r="0.85" fill="currentColor" opacity="0.6" />
       <circle cx="13.8" cy="14.5" r="0.85" fill="currentColor" opacity="0.6" />
       <circle cx="12" cy="16.7" r="0.85" fill="currentColor" opacity="0.6" />
+    </svg>
+  ),
+  desktop: ({ className }) => (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      {/* Monitor housing */}
+      <rect x="2.2" y="3.5" width="19.6" height="13.2" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      {/* Tiled panes (Krohnkite split) */}
+      <rect x="4.3" y="5.6" width="7.2" height="9" rx="0.8" fill="currentColor" opacity="0.28" stroke="currentColor" strokeWidth="1.1" />
+      <rect x="13" y="5.6" width="6.7" height="4" rx="0.8" stroke="currentColor" strokeWidth="1.1" />
+      <rect x="13" y="10.6" width="6.7" height="4" rx="0.8" fill="currentColor" opacity="0.65" />
+      {/* Stand */}
+      <path d="M12 16.7V20M8.2 20H15.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   ),
   coffee: ({ className }) => (
@@ -278,7 +292,7 @@ export const HobbiesBento: FC = () => {
         id="hobbies-heading"
         eyebrow="OFF-DUTY BENCH"
         title="Off-Duty Craft"
-        subtitle="Mechanical keyboards, lightweight mice, coffee, and cassettes."
+        subtitle="Mechanical keyboards, lightweight mice, CachyOS desktop rice, coffee, and cassettes."
         accentColor="pink"
       />
 
@@ -431,8 +445,10 @@ export const HobbiesBento: FC = () => {
               const safeSlideIndex = Math.min(slideIndex, modalSlides.length - 1);
               const activeSlide = modalSlides[safeSlideIndex];
               const specsList = activeImage.specs ?? [];
+              const linksList = activeImage.links ?? [];
               const hasBuildSidebar =
                 specsList.length > 0 ||
+                linksList.length > 0 ||
                 Boolean(activeImage.caption) ||
                 Boolean(activeImage.soundTest);
               const isSplitPost = hasBuildSidebar;
@@ -653,7 +669,7 @@ export const HobbiesBento: FC = () => {
                       </div>
 
                       {/* Build Specs / Caption Panel */}
-                      {specsList.length > 0 || activeImage.caption ? (
+                      {specsList.length > 0 || activeImage.caption || linksList.length > 0 ? (
                         <div className="border-t border-[var(--theme-border)]/80 px-4 py-3.5 md:col-start-2 md:row-start-2 md:min-h-0 md:overflow-y-auto md:border-t-0 md:modal-feed-scroll">
                           {specsList.length > 0 ? (
                             <div className="recessed-well rounded-xl px-3.5 py-2">
@@ -694,6 +710,24 @@ export const HobbiesBento: FC = () => {
                             <p className="mt-3 text-xs leading-relaxed text-[var(--theme-ink-muted)]">
                               {activeImage.caption}
                             </p>
+                          ) : null}
+
+                          {linksList.length > 0 ? (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {linksList.map((link) => (
+                                <a
+                                  key={link.href}
+                                  href={link.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="keycap keycap-mint inline-flex min-h-[36px] items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-medium no-underline"
+                                >
+                                  <LuGithub className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span>{link.label}</span>
+                                  <LuArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                                </a>
+                              ))}
+                            </div>
                           ) : null}
                         </div>
                       ) : isSplitPost ? (

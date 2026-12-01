@@ -1,3 +1,4 @@
+import cachyosDesktop from '../assets/images/cachyos-desktop.webp';
 import portal65Detail from '../assets/images/portal65-detail.webp';
 import portal65Weight from '../assets/images/portal65-weight.webp';
 import portal65Mp3 from '../assets/sounds/portal65-soundtest.mp3';
@@ -25,18 +26,24 @@ export interface HobbySpecItem {
   accent?: 'mint' | 'butter' | 'pink' | 'sky';
 }
 
+export interface HobbyLinkItem {
+  label: string;
+  href: string;
+}
+
 export interface HobbyImage {
   src: string;
   alt: string;
   title?: string;
   caption?: string;
   specs?: readonly HobbySpecItem[];
+  links?: readonly HobbyLinkItem[];
   slides?: HobbyImageSlide[];
   soundTest?: HobbySoundTest;
 }
 
 export interface HobbyCategory {
-  key: 'keyboards' | 'mice' | 'coffee' | 'cassettes';
+  key: 'keyboards' | 'mice' | 'desktop' | 'coffee' | 'cassettes';
   label: string;
   note: string;
   images: HobbyImage[];
@@ -55,6 +62,18 @@ const FAKEKL_SPECS: readonly HobbySpecItem[] = [
   { label: 'Kit', value: 'FakeKL', accent: 'mint' },
   { label: 'Switches', value: 'Gateron KS3 Black', accent: 'butter' },
   { label: 'Keycaps', value: 'NovelKeys Cherry Taro', accent: 'pink' },
+];
+
+const CACHYOS_DESKTOP_SPECS: readonly HobbySpecItem[] = [
+  { label: 'OS', value: 'CachyOS x86_64', accent: 'mint' },
+  { label: 'Machine', value: 'Legion Slim 5 16APH8' },
+  { label: 'CPU / GPU', value: 'Ryzen 7 7840HS · RTX 4050' },
+  { label: 'DE / WM', value: 'KDE Plasma 6 · KWin Wayland', accent: 'sky' },
+  { label: 'Tiling', value: 'Krohnkite (8px gaps)', accent: 'butter' },
+  { label: 'Theme', value: 'Layan · Better Blur DX', accent: 'pink' },
+  { label: 'Terminal', value: 'Konsole · Catppuccin Mocha' },
+  { label: 'Shell', value: 'Fish 4.9 · cachyos-fish' },
+  { label: 'Music TUI', value: 'rmpc · mpd · cava' },
 ];
 
 const PORTAL65_SOUND_TEST: HobbySoundTest = {
@@ -139,6 +158,31 @@ export const hobbiesData: HobbyCategory[] = [
     label: 'Mice',
     note: 'Lightweight gaming mice, skates, and grip experimentation.',
     images: collectImages('hobimouse', 'Gaming mouse'),
+  },
+  {
+    key: 'desktop',
+    label: 'Desktop',
+    note: 'Daily CachyOS + KDE Plasma 6 Wayland rice with Krohnkite tiling and terminal music stack.',
+    images: [
+      {
+        src: cachyosDesktop,
+        alt: 'CachyOS KDE Plasma 6 desktop running rmpc with cava visualizer and fastfetch in Konsole',
+        title: 'CachyOS · Plasma 6 Rice',
+        specs: CACHYOS_DESKTOP_SPECS,
+        caption:
+          'Daily driver on a Legion Slim 5 running CachyOS with KWin Wayland, Krohnkite auto-tiling, Layan + Better Blur DX, and an rmpc + mpd + cava terminal audio stack.',
+        links: [
+          {
+            label: 'cachyos-dotfiles',
+            href: 'https://github.com/kuenobaikbanget/cachyos-dotfiles',
+          },
+          {
+            label: 'my-rmpc',
+            href: 'https://github.com/kuenobaikbanget/my-rmpc',
+          },
+        ],
+      },
+    ],
   },
   {
     key: 'coffee',
