@@ -51,11 +51,11 @@ export interface HobbyCategory {
 
 const PORTAL65_SPECS: readonly HobbySpecItem[] = [
   { label: 'Kit', value: 'Portal65', accent: 'mint' },
-  { label: 'Layout', value: '65%' },
+  { label: 'Layout', value: '65%', accent: 'sky' },
   { label: 'Switches', value: 'Gateron Yellow KS-3X47', accent: 'butter' },
   { label: 'Keycaps', value: 'GMK Yuri 2', accent: 'pink' },
-  { label: 'Plate', value: 'Carbon Fiber' },
-  { label: 'Stabilizers', value: 'TX Clip-in' },
+  { label: 'Plate', value: 'Carbon Fiber', accent: 'mint' },
+  { label: 'Stabilizers', value: 'TX Clip-in', accent: 'sky' },
 ];
 
 const FAKEKL_SPECS: readonly HobbySpecItem[] = [
@@ -66,14 +66,12 @@ const FAKEKL_SPECS: readonly HobbySpecItem[] = [
 
 const CACHYOS_DESKTOP_SPECS: readonly HobbySpecItem[] = [
   { label: 'OS', value: 'CachyOS x86_64', accent: 'mint' },
-  { label: 'Machine', value: 'Legion Slim 5 16APH8' },
-  { label: 'CPU / GPU', value: 'Ryzen 7 7840HS · RTX 4050' },
   { label: 'DE / WM', value: 'KDE Plasma 6 · KWin Wayland', accent: 'sky' },
   { label: 'Tiling', value: 'Krohnkite (8px gaps)', accent: 'butter' },
   { label: 'Theme', value: 'Layan · Better Blur DX', accent: 'pink' },
-  { label: 'Terminal', value: 'Konsole · Catppuccin Mocha' },
-  { label: 'Shell', value: 'Fish 4.9 · cachyos-fish' },
-  { label: 'Music TUI', value: 'rmpc · mpd · cava' },
+  { label: 'Terminal', value: 'Konsole · Catppuccin Mocha', accent: 'sky' },
+  { label: 'Shell', value: 'Fish 4.9 · cachyos-fish', accent: 'mint' },
+  { label: 'Music TUI', value: 'rmpc · mpd · cava', accent: 'butter' },
 ];
 
 const PORTAL65_SOUND_TEST: HobbySoundTest = {
@@ -170,7 +168,7 @@ export const hobbiesData: HobbyCategory[] = [
         title: 'CachyOS · Plasma 6 Rice',
         specs: CACHYOS_DESKTOP_SPECS,
         caption:
-          'Daily driver on a Legion Slim 5 running CachyOS with KWin Wayland, Krohnkite auto-tiling, Layan + Better Blur DX, and an rmpc + mpd + cava terminal audio stack.',
+          'Daily driver running CachyOS with KWin Wayland, Krohnkite auto-tiling, Layan + Better Blur DX, and an rmpc + mpd + cava terminal audio stack.',
         links: [
           {
             label: 'cachyos-dotfiles',

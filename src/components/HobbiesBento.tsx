@@ -88,10 +88,10 @@ const HobbyNoveltyIcon: Record<HobbyCategory['key'], FC<{ className?: string }>>
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
       {/* Monitor housing */}
       <rect x="2.2" y="3.5" width="19.6" height="13.2" rx="2" stroke="currentColor" strokeWidth="1.6" />
-      {/* Tiled panes (Krohnkite split) */}
-      <rect x="4.3" y="5.6" width="7.2" height="9" rx="0.8" fill="currentColor" opacity="0.28" stroke="currentColor" strokeWidth="1.1" />
-      <rect x="13" y="5.6" width="6.7" height="4" rx="0.8" stroke="currentColor" strokeWidth="1.1" />
-      <rect x="13" y="10.6" width="6.7" height="4" rx="0.8" fill="currentColor" opacity="0.65" />
+      {/* Master-stack tiling: 1 left, 2 stacked right (uniform style) */}
+      <rect x="4.3" y="5.6" width="7.2" height="9" rx="0.8" stroke="currentColor" strokeWidth="1.2" />
+      <rect x="12.9" y="5.6" width="6.8" height="3.9" rx="0.8" stroke="currentColor" strokeWidth="1.2" />
+      <rect x="12.9" y="10.7" width="6.8" height="3.9" rx="0.8" stroke="currentColor" strokeWidth="1.2" />
       {/* Stand */}
       <path d="M12 16.7V20M8.2 20H15.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
@@ -487,7 +487,7 @@ export const HobbiesBento: FC = () => {
                       role="dialog"
                       aria-modal="true"
                       aria-label={modalHeading}
-                      className={`bento-card modal-surface relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden ${
+                      className={`bento-card modal-surface relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden ${
                         isClosing ? 'hypr-modal-out' : 'hypr-modal-in'
                       }`}
                       onClick={(e) => e.stopPropagation()}
@@ -511,7 +511,7 @@ export const HobbiesBento: FC = () => {
                           src={activeSlide.src}
                           alt={activeSlide.alt}
                           decoding="async"
-                          className="max-h-[76vh] w-full rounded-xl object-contain"
+                          className="max-h-[82vh] w-full rounded-xl object-contain"
                         />
                       </div>
                     </div>
@@ -532,10 +532,10 @@ export const HobbiesBento: FC = () => {
                     role="dialog"
                     aria-modal="true"
                     aria-label={modalHeading}
-                    className={`bento-card modal-surface relative grid max-h-[90dvh] w-full max-w-xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden ${
+                    className={`bento-card modal-surface relative grid max-h-[92dvh] w-full max-w-xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden ${
                       isSplitPost
-                        ? `${isMultiSlide ? 'md:h-[min(82dvh,600px)]' : 'md:max-h-[84dvh]'} md:max-w-4xl md:grid-cols-[minmax(0,1.3fr)_minmax(340px,1fr)]`
-                        : 'md:max-w-2xl'
+                        ? `${isMultiSlide ? 'md:h-[min(86dvh,780px)]' : 'md:max-h-[88dvh]'} md:max-w-6xl xl:max-w-[min(92vw,1240px)] md:grid-cols-[minmax(0,1.5fr)_minmax(340px,380px)]`
+                        : 'md:max-w-4xl'
                     } ${isClosing ? 'hypr-modal-out' : 'hypr-modal-in'}`}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -578,10 +578,10 @@ export const HobbiesBento: FC = () => {
                         onKeyDown={handleMediaKeyDown}
                       >
                         <div
-                          className={`relative flex items-center justify-center overflow-hidden p-3 md:min-h-0 md:flex-1 ${
+                          className={`relative flex items-center justify-center overflow-hidden p-3 sm:p-4 md:min-h-0 md:flex-1 ${
                             isMultiSlide
                               ? 'h-[260px] sm:h-[320px] md:h-auto'
-                              : 'h-[260px] sm:h-[320px] md:h-auto md:max-h-[72dvh]'
+                              : 'h-[260px] sm:h-[320px] md:h-auto md:max-h-[84dvh]'
                           }`}
                           onTouchStart={(e) => {
                             touchStartXRef.current = e.changedTouches[0]?.clientX ?? null;

@@ -58,6 +58,8 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
   const activeMixRef = useRef(0);
   const hasPlayedRef = useRef(false);
   const activeBarCountRef = useRef(0);
+  const isSeekingRef = useRef(false);
+  const bufferingTimerRef = useRef<number | null>(null);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -372,10 +374,32 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
       }
+      if (bufferingTimerRef.current !== null) {
+        window.clearTimeout(bufferingTimerRef.current);
+      }
       if (ctx && ctx.state !== 'closed') {
         void ctx.close().catch(() => undefined);
       }
     };
+  }, []);
+
+  const clearBuffering = useCallback(() => {
+    if (bufferingTimerRef.current !== null) {
+      window.clearTimeout(bufferingTimerRef.current);
+      bufferingTimerRef.current = null;
+    }
+    setIsBuffering(false);
+  }, []);
+
+  const scheduleBuffering = useCallback(() => {
+    if (isSeekingRef.current) return;
+    if (bufferingTimerRef.current !== null) return;
+    bufferingTimerRef.current = window.setTimeout(() => {
+      bufferingTimerRef.current = null;
+      if (!isSeekingRef.current && audioRef.current && !audioRef.current.paused) {
+        setIsBuffering(true);
+      }
+    }, 180);
   }, []);
 
   const handleTogglePlay = async () => {
@@ -400,7 +424,7 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
     void audio.play().catch((err: unknown) => {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setIsPlaying(false);
-      setIsBuffering(false);
+      clearBuffering();
       setErrorMsg('Audio playback unavailable in this browser.');
     });
   };
@@ -411,6 +435,8 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
     if (!Number.isFinite(nextTime)) return;
 
     setErrorMsg(null);
+    isSeekingRef.current = true;
+    clearBuffering();
     if (audio) {
       audio.currentTime = nextTime;
     }
@@ -419,6 +445,11 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
     } else {
       syncTimelineUi(nextTime, duration);
     }
+  };
+
+  const handleRangePointerDown = () => {
+    isSeekingRef.current = true;
+    clearBuffering();
   };
 
   const handleRangePointerMove = (event: ReactPointerEvent<HTMLInputElement>) => {
@@ -432,6 +463,9 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
   };
 
   const handleRangePointerEnd = (event: ReactPointerEvent<HTMLInputElement>) => {
+    if (event.type === 'pointerup' || event.type === 'pointercancel') {
+      isSeekingRef.current = false;
+    }
     if (event.type === 'pointerup' && event.pointerType === 'mouse') return;
     if (scrubCursorRef.current) {
       scrubCursorRef.current.style.opacity = '0';
@@ -464,17 +498,24 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
             void audioCtxRef.current.resume().catch(() => undefined);
           }
           setIsPlaying(true);
-          setIsBuffering(false);
+          clearBuffering();
         }}
-        onPlaying={() => setIsBuffering(false)}
-        onWaiting={() => setIsBuffering(true)}
+        onPlaying={clearBuffering}
+        onCanPlay={clearBuffering}
+        onSeeked={() => {
+          isSeekingRef.current = false;
+          clearBuffering();
+        }}
+        onWaiting={scheduleBuffering}
         onPause={() => {
+          isSeekingRef.current = false;
           setIsPlaying(false);
-          setIsBuffering(false);
+          clearBuffering();
         }}
         onEnded={() => {
+          isSeekingRef.current = false;
           setIsPlaying(false);
-          setIsBuffering(false);
+          clearBuffering();
           syncTimelineUi(0, duration);
         }}
         onTimeUpdate={(e) => {
@@ -483,8 +524,9 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
           }
         }}
         onError={() => {
+          isSeekingRef.current = false;
           setIsPlaying(false);
-          setIsBuffering(false);
+          clearBuffering();
           setErrorMsg('Failed to load typing sound clip.');
         }}
       >
@@ -502,7 +544,7 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
               ? `Pause ${soundTest.board} ${soundTest.label}`
               : `Play ${soundTest.board} ${soundTest.label}`
           }
-          className={`keycap min-h-[44px] shrink-0 px-3 py-2 text-xs sm:min-h-[38px] sm:py-1.5 ${
+          className={`keycap min-h-[44px] min-w-[84px] shrink-0 justify-center px-3 py-2 text-xs sm:min-h-[38px] sm:py-1.5 ${
             isPlaying ? 'keycap-mint' : 'text-[var(--theme-ink-primary)]'
           }`}
         >
@@ -550,10 +592,14 @@ export const KeyboardSoundTestBar: FC<KeyboardSoundTestBarProps> = ({
               step={0.05}
               defaultValue={0}
               onChange={handleSeek}
+              onPointerDown={handleRangePointerDown}
               onPointerMove={handleRangePointerMove}
               onPointerLeave={handleRangePointerEnd}
               onPointerUp={handleRangePointerEnd}
               onPointerCancel={handleRangePointerEnd}
+              onKeyUp={() => {
+                isSeekingRef.current = false;
+              }}
               aria-label={`Seek ${soundTest.board} ${soundTest.label}`}
               aria-valuetext={`${formattedCurrent} of ${formattedTotal}`}
               className="soundtest-range"
