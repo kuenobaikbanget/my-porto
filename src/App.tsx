@@ -5,6 +5,7 @@ import { ContactFooter } from './components/ContactFooter';
 import { ExperienceBento } from './components/ExperienceBento';
 import { HeroBento } from './components/HeroBento';
 import { HobbiesBento } from './components/HobbiesBento';
+import { LedDotMatrixBackground } from './components/LedDotMatrixBackground';
 import { Navbar } from './components/Navbar';
 import { ProjectsBento } from './components/ProjectsBento';
 import { loadProjectSpecModal } from './components/projectSpecModalLoader';
@@ -58,7 +59,8 @@ function App() {
   return (
     <>
       <BootSplash />
-      <div className="min-h-screen text-[var(--theme-ink-primary)]">
+      <div className="relative min-h-screen text-[var(--theme-ink-primary)]">
+        <LedDotMatrixBackground />
         <a
           href="#main-content"
           className="keycap keycap-mint sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:min-h-[44px] focus:px-4 focus:py-2 focus:text-xs focus:no-underline"
@@ -67,7 +69,7 @@ function App() {
         </a>
 
         <Navbar onOpenPalette={openPalette} />
-        <main id="main-content" className="mx-auto max-w-6xl px-4 sm:px-6 md:pr-20 xl:pr-6">
+        <main id="main-content" className="relative z-[1] mx-auto max-w-6xl px-4 sm:px-6 md:pr-20 xl:pr-6">
           <HeroBento />
           <ActivityStatusBento />
           <ProjectsBento onOpenProject={handleOpenProject} />
@@ -75,7 +77,9 @@ function App() {
           <TechStackBento />
           <HobbiesBento />
         </main>
-        <ContactFooter />
+        <div className="relative z-[1]">
+          <ContactFooter />
+        </div>
 
         {hasMountedPalette ? (
           <Suspense fallback={null}>

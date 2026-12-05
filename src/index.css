@@ -1219,6 +1219,19 @@ html[data-intro="reveal"] #activity {
   animation: hypr-tile-bottom 540ms cubic-bezier(0.05, 0.9, 0.1, 1.03) 490ms backwards;
 }
 
+@keyframes led-deskmat-reveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+html[data-intro="reveal"] .led-deskmat-canvas {
+  animation: led-deskmat-reveal 560ms ease-out 200ms backwards;
+}
+
 /* LED Matrix Diagnostic Sweep (POST Scanline) */
 @keyframes led-post-sweep {
   0%,
@@ -1410,6 +1423,7 @@ html[data-intro="reveal"] #activity {
   html[data-intro="reveal"] .init-keycap,
   html[data-intro="reveal"] .init-rail,
   html[data-intro="reveal"] #activity,
+  html[data-intro="reveal"] .led-deskmat-canvas,
   .led-sweep-cell,
   .led-sync-dot,
   .led-cool-off,
