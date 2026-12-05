@@ -4,7 +4,7 @@ import { useTheme } from '../context/useTheme';
 
 type RgbTuple = readonly [number, number, number];
 
-interface LedPalette {
+interface LedThemeSpec {
   led1: RgbTuple;
   led2: RgbTuple;
   led3: RgbTuple;
@@ -14,8 +14,63 @@ interface LedPalette {
   haloAlpha: number;
 }
 
+interface LedPalette extends LedThemeSpec {
+  lut: string[];
+}
+
+const ENERGY_STEPS = 32;
+const RIPPLE_STEPS = 12;
+
+function lerpChannel(a: number, b: number, t: number): number {
+  return Math.round(a + (b - a) * t);
+}
+
+function sampleLedRgb(spec: LedThemeSpec, energy: number, rippleMix: number): RgbTuple {
+  let r: number;
+  let g: number;
+  let b: number;
+
+  if (energy <= 0.35) {
+    const t = energy / 0.35;
+    r = lerpChannel(spec.led1[0], spec.led2[0], t);
+    g = lerpChannel(spec.led1[1], spec.led2[1], t);
+    b = lerpChannel(spec.led1[2], spec.led2[2], t);
+  } else if (energy <= 0.7) {
+    const t = (energy - 0.35) / 0.35;
+    r = lerpChannel(spec.led2[0], spec.led3[0], t);
+    g = lerpChannel(spec.led2[1], spec.led3[1], t);
+    b = lerpChannel(spec.led2[2], spec.led3[2], t);
+  } else {
+    const t = Math.min(1, (energy - 0.7) / 0.3);
+    r = lerpChannel(spec.led3[0], spec.led4[0], t);
+    g = lerpChannel(spec.led3[1], spec.led4[1], t);
+    b = lerpChannel(spec.led3[2], spec.led4[2], t);
+  }
+
+  if (rippleMix <= 0.02) return [r, g, b];
+  const blend = Math.min(0.85, rippleMix * 0.85);
+  return [
+    lerpChannel(r, spec.ripple[0], blend),
+    lerpChannel(g, spec.ripple[1], blend),
+    lerpChannel(b, spec.ripple[2], blend),
+  ];
+}
+
+function buildPalette(spec: LedThemeSpec): LedPalette {
+  const lut = new Array<string>(ENERGY_STEPS * RIPPLE_STEPS);
+  for (let rIdx = 0; rIdx < RIPPLE_STEPS; rIdx++) {
+    const rippleMix = rIdx / (RIPPLE_STEPS - 1);
+    for (let eIdx = 0; eIdx < ENERGY_STEPS; eIdx++) {
+      const energy = eIdx / (ENERGY_STEPS - 1);
+      const [r, g, b] = sampleLedRgb(spec, energy, rippleMix);
+      lut[rIdx * ENERGY_STEPS + eIdx] = `rgb(${r},${g},${b})`;
+    }
+  }
+  return { ...spec, lut };
+}
+
 const LED_PALETTES: Record<ThemeId, LedPalette> = {
-  dark: {
+  dark: buildPalette({
     led1: [53, 82, 72],
     led2: [84, 134, 115],
     led3: [131, 186, 163],
@@ -23,8 +78,8 @@ const LED_PALETTES: Record<ThemeId, LedPalette> = {
     ripple: [243, 230, 162],
     maxAlpha: 0.94,
     haloAlpha: 0.2,
-  },
-  light: {
+  }),
+  light: buildPalette({
     led1: [180, 216, 198],
     led2: [118, 182, 152],
     led3: [57, 140, 107],
@@ -32,19 +87,24 @@ const LED_PALETTES: Record<ThemeId, LedPalette> = {
     ripple: [176, 131, 24],
     maxAlpha: 0.86,
     haloAlpha: 0.14,
-  },
+  }),
 };
 
 const GRID_STEP = 20;
 const GRID_OFFSET = 10; // radial-gradient(50% 50%) centers each 20x20 dot at (10, 10)
 const PROXIMITY_RADIUS = 148;
+const PROXIMITY_RADIUS_SQ = PROXIMITY_RADIUS * PROXIMITY_RADIUS;
 const RIPPLE_SPEED_PX_PER_MS = 0.36;
 const RIPPLE_DURATION_MS = 1050;
 const RIPPLE_BAND_PX = 38;
 const AMBIENT_CYCLE_MS = 10500;
 const AMBIENT_SWEEP_MS = 4600;
+const AMBIENT_TAIL_MS = 850;
 const AMBIENT_BAND_PX = 110;
+const AMBIENT_DIAG_Y_FACTOR = 0.85;
 const AMBIENT_PEAK = 0.34;
+const STEADY_SETTLE_MS = 900;
+const DOT_POOL_LIMIT = 1024;
 
 interface DotEnergy {
   energy: number;
@@ -69,44 +129,6 @@ function unpackRow(key: number): number {
   return key & 0xffff;
 }
 
-function lerpChannel(a: number, b: number, t: number): number {
-  return Math.round(a + (b - a) * t);
-}
-
-function sampleLedRgb(palette: LedPalette, energy: number, rippleMix: number): RgbTuple {
-  let base: RgbTuple;
-  if (energy <= 0.35) {
-    const t = energy / 0.35;
-    base = [
-      lerpChannel(palette.led1[0], palette.led2[0], t),
-      lerpChannel(palette.led1[1], palette.led2[1], t),
-      lerpChannel(palette.led1[2], palette.led2[2], t),
-    ];
-  } else if (energy <= 0.7) {
-    const t = (energy - 0.35) / 0.35;
-    base = [
-      lerpChannel(palette.led2[0], palette.led3[0], t),
-      lerpChannel(palette.led2[1], palette.led3[1], t),
-      lerpChannel(palette.led2[2], palette.led3[2], t),
-    ];
-  } else {
-    const t = Math.min(1, (energy - 0.7) / 0.3);
-    base = [
-      lerpChannel(palette.led3[0], palette.led4[0], t),
-      lerpChannel(palette.led3[1], palette.led4[1], t),
-      lerpChannel(palette.led3[2], palette.led4[2], t),
-    ];
-  }
-
-  if (rippleMix <= 0.02) return base;
-  const blend = Math.min(0.85, rippleMix * 0.85);
-  return [
-    lerpChannel(base[0], palette.ripple[0], blend),
-    lerpChannel(base[1], palette.ripple[1], blend),
-    lerpChannel(base[2], palette.ripple[2], blend),
-  ];
-}
-
 function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return Boolean(
@@ -118,15 +140,15 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 
 /**
  * Interactive LED Dot-Matrix background aligned 1:1 with the body's 20px dot grid.
- * Lights up grid dots near the pointer with phosphor decay, emits butter/mint ripples
- * on empty-canvas clicks, and pulses a gentle ambient telemetry scan wave when idle.
+ * Uses precomputed RGB LUTs, pooled dot records, squared-distance / ring pruning,
+ * and on-demand rAF scheduling so idle frames burn near-zero CPU.
  */
 export const LedDotMatrixBackground: FC = () => {
   const { theme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const paletteRef = useRef<LedPalette>(LED_PALETTES[theme]);
   const dotsRef = useRef<Map<number, DotEnergy>>(new Map());
-  const drawSnapshotRef = useRef<((now: number) => void) | null>(null);
+  const repaintRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -144,54 +166,134 @@ export const LedDotMatrixBackground: FC = () => {
     const pointer = { x: -9999, y: -9999, active: false };
     const ripples: RippleWave[] = [];
     const dots = dotsRef.current;
+    const dotPool: DotEnergy[] = [];
+
     let rafId: number | null = null;
+    let ambientTimerId: number | null = null;
     let lastFrameTime = performance.now();
+    let lastMotionAt = lastFrameTime;
     let hadDrawnDots = false;
 
-    const resizeCanvas = () => {
-      viewportW = window.innerWidth;
-      viewportH = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(viewportW * dpr));
-      canvas.height = Math.max(1, Math.floor(viewportH * dpr));
-      canvas.style.width = `${viewportW}px`;
-      canvas.style.height = `${viewportH}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const upsertDot = (col: number, row: number, energy: number, ripple: number) => {
+      const key = packGridKey(col, row);
+      const existing = dots.get(key);
+      if (existing) {
+        if (energy > existing.energy) existing.energy = energy;
+        if (ripple > existing.ripple) existing.ripple = ripple;
+        return;
+      }
+      const recycled = dotPool.pop();
+      if (recycled) {
+        recycled.energy = energy;
+        recycled.ripple = ripple;
+        dots.set(key, recycled);
+      } else {
+        dots.set(key, { energy, ripple });
+      }
     };
 
-    const injectArea = (
-      centerX: number,
-      centerY: number,
-      radius: number,
-      scrollY: number,
-      intensityFn: (dist: number) => { energy: number; ripple: number },
-    ) => {
+    const clearDots = () => {
+      dots.forEach((dot) => {
+        if (dotPool.length < DOT_POOL_LIMIT) {
+          dotPool.push(dot);
+        }
+      });
+      dots.clear();
+    };
+
+    const injectProximity = (centerX: number, centerY: number, scrollY: number) => {
       const docCenterY = centerY + scrollY;
-      const minCol = Math.max(0, Math.floor((centerX - radius - GRID_OFFSET) / GRID_STEP));
-      const maxCol = Math.ceil((centerX + radius - GRID_OFFSET) / GRID_STEP);
-      const minRow = Math.max(0, Math.floor((docCenterY - radius - GRID_OFFSET) / GRID_STEP));
-      const maxRow = Math.ceil((docCenterY + radius - GRID_OFFSET) / GRID_STEP);
+      const minCol = Math.max(0, Math.floor((centerX - PROXIMITY_RADIUS - GRID_OFFSET) / GRID_STEP));
+      const maxCol = Math.ceil((centerX + PROXIMITY_RADIUS - GRID_OFFSET) / GRID_STEP);
+      const minRow = Math.max(0, Math.floor((docCenterY - PROXIMITY_RADIUS - GRID_OFFSET) / GRID_STEP));
+      const maxRow = Math.ceil((docCenterY + PROXIMITY_RADIUS - GRID_OFFSET) / GRID_STEP);
+
+      for (let col = minCol; col <= maxCol; col++) {
+        const dx = GRID_OFFSET + col * GRID_STEP - centerX;
+        const dxSq = dx * dx;
+        for (let row = minRow; row <= maxRow; row++) {
+          const dy = GRID_OFFSET + row * GRID_STEP - docCenterY;
+          const distSq = dxSq + dy * dy;
+          if (distSq > PROXIMITY_RADIUS_SQ) continue;
+
+          const falloff = 1 - Math.sqrt(distSq) / PROXIMITY_RADIUS;
+          const energy = Math.pow(falloff, 1.65) * 0.96;
+          if (energy <= 0.01) continue;
+
+          upsertDot(col, row, energy, 0);
+        }
+      }
+    };
+
+    const injectRippleRing = (
+      wave: RippleWave,
+      ringRadius: number,
+      fade: number,
+      scrollY: number,
+    ) => {
+      const outerR = ringRadius + RIPPLE_BAND_PX;
+      const innerR = Math.max(0, ringRadius - RIPPLE_BAND_PX);
+      const outerRSq = outerR * outerR;
+      const innerRSq = innerR * innerR;
+
+      const minCol = Math.max(0, Math.floor((wave.docX - outerR - GRID_OFFSET) / GRID_STEP));
+      const maxCol = Math.ceil((wave.docX + outerR - GRID_OFFSET) / GRID_STEP);
+      const minRow = Math.max(0, Math.floor((wave.docY - outerR - GRID_OFFSET) / GRID_STEP));
+      const maxRow = Math.ceil((wave.docY + outerR - GRID_OFFSET) / GRID_STEP);
 
       for (let col = minCol; col <= maxCol; col++) {
         const vx = GRID_OFFSET + col * GRID_STEP;
-        const dx = vx - centerX;
+        if (vx < -16 || vx > viewportW + 16) continue;
+
+        const dx = vx - wave.docX;
+        const dxSq = dx * dx;
         for (let row = minRow; row <= maxRow; row++) {
           const docY = GRID_OFFSET + row * GRID_STEP;
-          const dy = docY - docCenterY;
-          const dist = Math.hypot(dx, dy);
-          if (dist > radius) continue;
+          const vy = docY - scrollY;
+          if (vy < -16 || vy > viewportH + 16) continue;
 
-          const { energy, ripple } = intensityFn(dist);
-          if (energy <= 0.01 && ripple <= 0.01) continue;
+          const dy = docY - wave.docY;
+          const distSq = dxSq + dy * dy;
+          if (distSq < innerRSq || distSq > outerRSq) continue;
 
-          const key = packGridKey(col, row);
-          const existing = dots.get(key);
-          if (existing) {
-            if (energy > existing.energy) existing.energy = energy;
-            if (ripple > existing.ripple) existing.ripple = ripple;
-          } else {
-            dots.set(key, { energy, ripple });
-          }
+          const delta = Math.abs(Math.sqrt(distSq) - ringRadius);
+          if (delta > RIPPLE_BAND_PX) continue;
+
+          const strength = (1 - delta / RIPPLE_BAND_PX) * fade * 0.92;
+          if (strength <= 0.01) continue;
+
+          upsertDot(col, row, strength * 0.45, strength);
+        }
+      }
+    };
+
+    const injectAmbientSweep = (cyclePos: number, scrollY: number) => {
+      const t = cyclePos / AMBIENT_SWEEP_MS;
+      const diagonalMax = viewportW + viewportH * AMBIENT_DIAG_Y_FACTOR;
+      const waveFront = -AMBIENT_BAND_PX + t * (diagonalMax + AMBIENT_BAND_PX * 2);
+
+      const startCol = 0;
+      const endCol = Math.ceil(viewportW / GRID_STEP);
+      const startRow = Math.max(0, Math.floor((scrollY - GRID_OFFSET) / GRID_STEP));
+      const endRow = Math.ceil((scrollY + viewportH - GRID_OFFSET) / GRID_STEP);
+
+      for (let col = startCol; col <= endCol; col++) {
+        const vx = GRID_OFFSET + col * GRID_STEP;
+        const minVy = (waveFront - AMBIENT_BAND_PX - vx) / AMBIENT_DIAG_Y_FACTOR;
+        const maxVy = (waveFront + AMBIENT_BAND_PX - vx) / AMBIENT_DIAG_Y_FACTOR;
+        const colMinRow = Math.max(startRow, Math.ceil((minVy + scrollY - GRID_OFFSET) / GRID_STEP));
+        const colMaxRow = Math.min(endRow, Math.floor((maxVy + scrollY - GRID_OFFSET) / GRID_STEP));
+
+        for (let row = colMinRow; row <= colMaxRow; row++) {
+          const vy = GRID_OFFSET + row * GRID_STEP - scrollY;
+          const delta = Math.abs(vx + vy * AMBIENT_DIAG_Y_FACTOR - waveFront);
+          if (delta > AMBIENT_BAND_PX) continue;
+
+          const bell = 1 - delta / AMBIENT_BAND_PX;
+          const energy = bell * bell * AMBIENT_PEAK;
+          if (energy <= 0.015) continue;
+
+          upsertDot(col, row, energy, 0);
         }
       }
     };
@@ -206,8 +308,10 @@ export const LedDotMatrixBackground: FC = () => {
       }
 
       const palette = paletteRef.current;
+      const { lut, maxAlpha, haloAlpha } = palette;
       ctx.clearRect(0, 0, viewportW, viewportH);
       let drewAny = false;
+      let lastFillStyle = '';
 
       dots.forEach((dot, key) => {
         const col = unpackCol(key);
@@ -224,29 +328,36 @@ export const LedDotMatrixBackground: FC = () => {
 
         drewAny = true;
         const rippleMix = dot.ripple > 0.02 ? dot.ripple / (total + 0.001) : 0;
-        const [r, g, b] = sampleLedRgb(palette, total, rippleMix);
+        const eIdx = Math.min(ENERGY_STEPS - 1, (total * (ENERGY_STEPS - 1) + 0.5) | 0);
+        const rIdx =
+          rippleMix <= 0.02
+            ? 0
+            : Math.min(RIPPLE_STEPS - 1, (rippleMix * (RIPPLE_STEPS - 1) + 0.5) | 0);
+        const color = lut[rIdx * ENERGY_STEPS + eIdx];
+
+        if (color !== lastFillStyle) {
+          ctx.fillStyle = color;
+          lastFillStyle = color;
+        }
 
         if (total > 0.34) {
-          const haloRadius = 3.8 + total * 2.5;
-          const haloAlpha = (total - 0.34) * palette.haloAlpha * 1.45;
+          ctx.globalAlpha = (total - 0.34) * haloAlpha * 1.45;
           ctx.beginPath();
-          ctx.arc(vx, vy, haloRadius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${haloAlpha.toFixed(3)})`;
+          ctx.arc(vx, vy, 3.8 + total * 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        const dotRadius = 1.05 + total * 1.45;
-        const alpha = Math.min(palette.maxAlpha, 0.24 + total * 0.72);
+        ctx.globalAlpha = Math.min(maxAlpha, 0.24 + total * 0.72);
         ctx.beginPath();
-        ctx.arc(vx, vy, dotRadius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.arc(vx, vy, 1.05 + total * 1.45, 0, Math.PI * 2);
         ctx.fill();
       });
 
+      ctx.globalAlpha = 1;
       hadDrawnDots = drewAny;
     };
 
-    const stepSimulation = (now: number) => {
+    const stepSimulation = (now: number): number => {
       const dt = Math.min(48, Math.max(4, now - lastFrameTime));
       lastFrameTime = now;
 
@@ -259,20 +370,18 @@ export const LedDotMatrixBackground: FC = () => {
         dot.ripple *= rippleDecay;
         if (dot.energy < 0.012 && dot.ripple < 0.012) {
           dots.delete(key);
+          if (dotPool.length < DOT_POOL_LIMIT) {
+            dotPool.push(dot);
+          }
         }
       });
 
       const scrollY = window.scrollY;
 
-      // 1. Pointer proximity LED underglow
       if (pointer.active) {
-        injectArea(pointer.x, pointer.y, PROXIMITY_RADIUS, scrollY, (dist) => {
-          const falloff = 1 - dist / PROXIMITY_RADIUS;
-          return { energy: Math.pow(falloff, 1.65) * 0.96, ripple: 0 };
-        });
+        injectProximity(pointer.x, pointer.y, scrollY);
       }
 
-      // 2. Empty-canvas click ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const wave = ripples[i];
         const age = now - wave.bornAt;
@@ -283,73 +392,23 @@ export const LedDotMatrixBackground: FC = () => {
         const progress = age / RIPPLE_DURATION_MS;
         const ringRadius = age * RIPPLE_SPEED_PX_PER_MS;
         const fade = Math.pow(1 - progress, 1.3);
-        const vy = wave.docY - scrollY;
-        const outerBound = ringRadius + RIPPLE_BAND_PX;
-
-        injectArea(wave.docX, vy, outerBound, scrollY, (dist) => {
-          const delta = Math.abs(dist - ringRadius);
-          if (delta > RIPPLE_BAND_PX) return { energy: 0, ripple: 0 };
-          const strength = (1 - delta / RIPPLE_BAND_PX) * fade * 0.92;
-          return { energy: strength * 0.45, ripple: strength };
-        });
+        injectRippleRing(wave, ringRadius, fade, scrollY);
       }
 
-      // 3. Calm ambient diagonal telemetry sweep across the viewport
       const cyclePos = now % AMBIENT_CYCLE_MS;
       if (cyclePos <= AMBIENT_SWEEP_MS) {
-        const t = cyclePos / AMBIENT_SWEEP_MS;
-        const diagonalMax = viewportW + viewportH;
-        const waveFront = -AMBIENT_BAND_PX + t * (diagonalMax + AMBIENT_BAND_PX * 2);
-
-        const startCol = 0;
-        const endCol = Math.ceil(viewportW / GRID_STEP);
-        const startRow = Math.max(0, Math.floor((scrollY - GRID_OFFSET) / GRID_STEP));
-        const endRow = Math.ceil((scrollY + viewportH - GRID_OFFSET) / GRID_STEP);
-
-        for (let col = startCol; col <= endCol; col++) {
-          const vx = GRID_OFFSET + col * GRID_STEP;
-          for (let row = startRow; row <= endRow; row++) {
-            const vy = GRID_OFFSET + row * GRID_STEP - scrollY;
-            const diagPos = vx + vy * 0.85;
-            const delta = Math.abs(diagPos - waveFront);
-            if (delta > AMBIENT_BAND_PX) continue;
-
-            const bell = 1 - delta / AMBIENT_BAND_PX;
-            const energy = bell * bell * AMBIENT_PEAK;
-            if (energy <= 0.015) continue;
-
-            const key = packGridKey(col, row);
-            const existing = dots.get(key);
-            if (existing) {
-              if (energy > existing.energy) existing.energy = energy;
-            } else {
-              dots.set(key, { energy, ripple: 0 });
-            }
-          }
-        }
+        injectAmbientSweep(cyclePos, scrollY);
       }
 
       renderDots(scrollY);
+      return cyclePos;
     };
 
-    drawSnapshotRef.current = (now: number) => {
-      if (reducedMotion) return;
-      stepSimulation(now);
-    };
-
-    const tick = (now: number) => {
-      if (reducedMotion || document.hidden) {
-        rafId = null;
-        return;
+    const cancelAmbientTimer = () => {
+      if (ambientTimerId !== null) {
+        window.clearTimeout(ambientTimerId);
+        ambientTimerId = null;
       }
-      stepSimulation(now);
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const startLoop = () => {
-      if (reducedMotion || document.hidden || rafId !== null) return;
-      lastFrameTime = performance.now();
-      rafId = window.requestAnimationFrame(tick);
     };
 
     const stopLoop = () => {
@@ -357,6 +416,75 @@ export const LedDotMatrixBackground: FC = () => {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      cancelAmbientTimer();
+    };
+
+    const scheduleAmbientWake = (cyclePos: number) => {
+      cancelAmbientTimer();
+      if (reducedMotion || document.hidden) return;
+      const delayMs = Math.max(16, Math.ceil(AMBIENT_CYCLE_MS - cyclePos + 4));
+      ambientTimerId = window.setTimeout(() => {
+        ambientTimerId = null;
+        if (!reducedMotion && !document.hidden && rafId === null) {
+          lastFrameTime = performance.now();
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }, delayMs);
+    };
+
+    function tick(now: number) {
+      if (reducedMotion || document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      const cyclePos = stepSimulation(now);
+
+      const sweepOrTailActive = cyclePos <= AMBIENT_SWEEP_MS + AMBIENT_TAIL_MS;
+      const pointerSettling = pointer.active && now - lastMotionAt < STEADY_SETTLE_MS;
+      const trailSettling = !pointer.active && dots.size > 0;
+
+      if (ripples.length > 0 || sweepOrTailActive || pointerSettling || trailSettling) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      rafId = null;
+      scheduleAmbientWake(cyclePos);
+    }
+
+    const wakeLoop = (markMotion: boolean) => {
+      if (reducedMotion || document.hidden) return;
+      const now = performance.now();
+      if (markMotion) {
+        lastMotionAt = now;
+      }
+      cancelAmbientTimer();
+      if (rafId === null) {
+        lastFrameTime = now;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const resizeCanvas = () => {
+      viewportW = window.innerWidth;
+      viewportH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(viewportW * dpr));
+      canvas.height = Math.max(1, Math.floor(viewportH * dpr));
+      canvas.style.width = `${viewportW}px`;
+      canvas.style.height = `${viewportH}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hadDrawnDots = dots.size > 0;
+      renderDots(window.scrollY);
+      if (pointer.active || ripples.length > 0) {
+        wakeLoop(true);
+      }
+    };
+
+    repaintRef.current = () => {
+      if (reducedMotion) return;
+      renderDots(window.scrollY);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -364,6 +492,7 @@ export const LedDotMatrixBackground: FC = () => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.active = true;
+      wakeLoop(true);
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -376,17 +505,27 @@ export const LedDotMatrixBackground: FC = () => {
       if (ripples.length > 5) {
         ripples.shift();
       }
+      wakeLoop(true);
+    };
+
+    const handleScroll = () => {
+      if (reducedMotion) return;
+      if (pointer.active || dots.size > 0 || ripples.length > 0) {
+        wakeLoop(true);
+      }
     };
 
     const handlePointerLeave = () => {
+      if (!pointer.active) return;
       pointer.active = false;
+      wakeLoop(false);
     };
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopLoop();
       } else {
-        startLoop();
+        wakeLoop(false);
       }
     };
 
@@ -394,20 +533,22 @@ export const LedDotMatrixBackground: FC = () => {
       reducedMotion = e.matches;
       if (reducedMotion) {
         stopLoop();
-        dots.clear();
+        clearDots();
         ripples.length = 0;
+        hadDrawnDots = false;
         ctx.clearRect(0, 0, viewportW, viewportH);
       } else {
-        startLoop();
+        wakeLoop(false);
       }
     };
 
     resizeCanvas();
     if (!reducedMotion) {
-      startLoop();
+      wakeLoop(false);
     }
 
     window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('blur', handlePointerLeave);
@@ -417,8 +558,10 @@ export const LedDotMatrixBackground: FC = () => {
 
     return () => {
       stopLoop();
-      drawSnapshotRef.current = null;
+      clearDots();
+      repaintRef.current = null;
       window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('blur', handlePointerLeave);
@@ -428,10 +571,10 @@ export const LedDotMatrixBackground: FC = () => {
     };
   }, []);
 
-  // Synchronously swap palette and repaint inside flushSync so radial theme wipe captures exact LED colors
+  // Synchronously swap palette LUT and repaint inside flushSync so radial theme wipe captures exact LED colors
   useLayoutEffect(() => {
     paletteRef.current = LED_PALETTES[theme];
-    drawSnapshotRef.current?.(performance.now());
+    repaintRef.current?.();
   }, [theme]);
 
   return (
