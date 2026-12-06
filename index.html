@@ -26,8 +26,13 @@
   <style>
     html[data-boot="active"],
     html[data-boot="active"] body {
-      background-color: #050506 !important;
+      background-color: #170e1f !important;
       overflow: hidden !important;
+    }
+
+    html[data-boot="active"][data-theme="light"],
+    html[data-boot="active"][data-theme="light"] body {
+      background-color: #f3efe7 !important;
     }
   </style>
   <script>
@@ -80,7 +85,7 @@
             ) {
               document.documentElement.dataset.intro = 'done';
             }
-          }, 4200);
+          }, 5200);
         } else {
           document.documentElement.dataset.intro = 'done';
         }

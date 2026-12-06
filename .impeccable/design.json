@@ -1,0 +1,745 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T10:16:29Z",
+  "title": "Design System: kueno — Akbar Dwi Maulana",
+  "extensions": {
+    "colorMeta": {
+      "mint-primary": {
+        "role": "primary",
+        "displayName": "Mint Primary",
+        "canonical": "#c6e3d1",
+        "tonalRamp": ["#1e1329", "#355248", "#548673", "#83baa3", "#c6e3d1"]
+      },
+      "mint-light-ink": {
+        "role": "primary",
+        "displayName": "Deep Mint Ink (Light)",
+        "canonical": "#166852",
+        "tonalRamp": ["#166852", "#398c6b", "#76b698", "#b4d8c6", "#dfd6e5"]
+      },
+      "butter-secondary": {
+        "role": "secondary",
+        "displayName": "Butter Secondary",
+        "canonical": "#f3e6a2",
+        "tonalRamp": [
+          "oklch(15% 0.088 98.6)",
+          "oklch(27% 0.088 98.6)",
+          "oklch(39% 0.088 98.6)",
+          "oklch(51% 0.088 98.6)",
+          "oklch(63% 0.088 98.6)",
+          "oklch(75% 0.088 98.6)",
+          "oklch(86% 0.088 98.6)",
+          "oklch(95% 0.088 98.6)"
+        ]
+      },
+      "butter-light-ink": {
+        "role": "secondary",
+        "displayName": "Ochre Ink (Light)",
+        "canonical": "#725209",
+        "tonalRamp": [
+          "oklch(15% 0.091 81.2)",
+          "oklch(27% 0.091 81.2)",
+          "oklch(39% 0.091 81.2)",
+          "oklch(51% 0.091 81.2)",
+          "oklch(63% 0.091 81.2)",
+          "oklch(75% 0.091 81.2)",
+          "oklch(86% 0.091 81.2)",
+          "oklch(95% 0.091 81.2)"
+        ]
+      },
+      "pink-tertiary": {
+        "role": "tertiary",
+        "displayName": "Pink Tertiary",
+        "canonical": "#eed2df",
+        "tonalRamp": [
+          "oklch(15% 0.035 348.1)",
+          "oklch(27% 0.035 348.1)",
+          "oklch(39% 0.035 348.1)",
+          "oklch(51% 0.035 348.1)",
+          "oklch(63% 0.035 348.1)",
+          "oklch(75% 0.035 348.1)",
+          "oklch(86% 0.035 348.1)",
+          "oklch(95% 0.035 348.1)"
+        ]
+      },
+      "pink-light-ink": {
+        "role": "tertiary",
+        "displayName": "Deep Rose Ink (Light)",
+        "canonical": "#873258",
+        "tonalRamp": [
+          "oklch(15% 0.123 355.4)",
+          "oklch(27% 0.123 355.4)",
+          "oklch(39% 0.123 355.4)",
+          "oklch(51% 0.123 355.4)",
+          "oklch(63% 0.123 355.4)",
+          "oklch(75% 0.123 355.4)",
+          "oklch(86% 0.123 355.4)",
+          "oklch(95% 0.123 355.4)"
+        ]
+      },
+      "sky-accent": {
+        "role": "tertiary",
+        "displayName": "Sky Accent",
+        "canonical": "#cfe0f2",
+        "tonalRamp": [
+          "oklch(15% 0.031 249.7)",
+          "oklch(27% 0.031 249.7)",
+          "oklch(39% 0.031 249.7)",
+          "oklch(51% 0.031 249.7)",
+          "oklch(63% 0.031 249.7)",
+          "oklch(75% 0.031 249.7)",
+          "oklch(86% 0.031 249.7)",
+          "oklch(95% 0.031 249.7)"
+        ]
+      },
+      "sky-light-ink": {
+        "role": "tertiary",
+        "displayName": "Slate Blue Ink (Light)",
+        "canonical": "#2d5582",
+        "tonalRamp": [
+          "oklch(15% 0.087 252.8)",
+          "oklch(27% 0.087 252.8)",
+          "oklch(39% 0.087 252.8)",
+          "oklch(51% 0.087 252.8)",
+          "oklch(63% 0.087 252.8)",
+          "oklch(75% 0.087 252.8)",
+          "oklch(86% 0.087 252.8)",
+          "oklch(95% 0.087 252.8)"
+        ]
+      },
+      "plum-canvas": {
+        "role": "neutral",
+        "displayName": "Plum Canvas",
+        "canonical": "#170e1f",
+        "tonalRamp": [
+          "oklch(15% 0.036 307.6)",
+          "oklch(27% 0.036 307.6)",
+          "oklch(39% 0.036 307.6)",
+          "oklch(51% 0.036 307.6)",
+          "oklch(63% 0.036 307.6)",
+          "oklch(75% 0.036 307.6)",
+          "oklch(86% 0.036 307.6)",
+          "oklch(95% 0.036 307.6)"
+        ]
+      },
+      "plum-housing": {
+        "role": "neutral",
+        "displayName": "Plum Housing",
+        "canonical": "#22162e",
+        "tonalRamp": [
+          "oklch(15% 0.048 306.0)",
+          "oklch(27% 0.048 306.0)",
+          "oklch(39% 0.048 306.0)",
+          "oklch(51% 0.048 306.0)",
+          "oklch(63% 0.048 306.0)",
+          "oklch(75% 0.048 306.0)",
+          "oklch(86% 0.048 306.0)",
+          "oklch(95% 0.048 306.0)"
+        ]
+      },
+      "plum-well": {
+        "role": "neutral",
+        "displayName": "Plum Well",
+        "canonical": "#140c1c",
+        "tonalRamp": [
+          "oklch(15% 0.034 306.2)",
+          "oklch(27% 0.034 306.2)",
+          "oklch(39% 0.034 306.2)",
+          "oklch(51% 0.034 306.2)",
+          "oklch(63% 0.034 306.2)",
+          "oklch(75% 0.034 306.2)",
+          "oklch(86% 0.034 306.2)",
+          "oklch(95% 0.034 306.2)"
+        ]
+      },
+      "plum-keycap": {
+        "role": "neutral",
+        "displayName": "Plum Keycap",
+        "canonical": "#2b1d3a",
+        "tonalRamp": [
+          "oklch(15% 0.055 305.2)",
+          "oklch(27% 0.055 305.2)",
+          "oklch(39% 0.055 305.2)",
+          "oklch(51% 0.055 305.2)",
+          "oklch(63% 0.055 305.2)",
+          "oklch(75% 0.055 305.2)",
+          "oklch(86% 0.055 305.2)",
+          "oklch(95% 0.055 305.2)"
+        ]
+      },
+      "plum-keycap-hover": {
+        "role": "neutral",
+        "displayName": "Plum Keycap Hover",
+        "canonical": "#342447",
+        "tonalRamp": [
+          "oklch(15% 0.064 303.8)",
+          "oklch(27% 0.064 303.8)",
+          "oklch(39% 0.064 303.8)",
+          "oklch(51% 0.064 303.8)",
+          "oklch(63% 0.064 303.8)",
+          "oklch(75% 0.064 303.8)",
+          "oklch(86% 0.064 303.8)",
+          "oklch(95% 0.064 303.8)"
+        ]
+      },
+      "plum-keycap-active": {
+        "role": "neutral",
+        "displayName": "Plum Keycap Active",
+        "canonical": "#36254a",
+        "tonalRamp": [
+          "oklch(15% 0.068 303.8)",
+          "oklch(27% 0.068 303.8)",
+          "oklch(39% 0.068 303.8)",
+          "oklch(51% 0.068 303.8)",
+          "oklch(63% 0.068 303.8)",
+          "oklch(75% 0.068 303.8)",
+          "oklch(86% 0.068 303.8)",
+          "oklch(95% 0.068 303.8)"
+        ]
+      },
+      "plum-bevel": {
+        "role": "neutral",
+        "displayName": "Plum Bevel",
+        "canonical": "#110a18",
+        "tonalRamp": [
+          "oklch(15% 0.030 306.3)",
+          "oklch(27% 0.030 306.3)",
+          "oklch(39% 0.030 306.3)",
+          "oklch(51% 0.030 306.3)",
+          "oklch(63% 0.030 306.3)",
+          "oklch(75% 0.030 306.3)",
+          "oklch(86% 0.030 306.3)",
+          "oklch(95% 0.030 306.3)"
+        ]
+      },
+      "plum-border": {
+        "role": "neutral",
+        "displayName": "Plum Border",
+        "canonical": "#3d2a54",
+        "tonalRamp": [
+          "oklch(15% 0.075 303.4)",
+          "oklch(27% 0.075 303.4)",
+          "oklch(39% 0.075 303.4)",
+          "oklch(51% 0.075 303.4)",
+          "oklch(63% 0.075 303.4)",
+          "oklch(75% 0.075 303.4)",
+          "oklch(86% 0.075 303.4)",
+          "oklch(95% 0.075 303.4)"
+        ]
+      },
+      "plum-border-strong": {
+        "role": "neutral",
+        "displayName": "Plum Border Strong",
+        "canonical": "#493364",
+        "tonalRamp": [
+          "oklch(15% 0.085 303.2)",
+          "oklch(27% 0.085 303.2)",
+          "oklch(39% 0.085 303.2)",
+          "oklch(51% 0.085 303.2)",
+          "oklch(63% 0.085 303.2)",
+          "oklch(75% 0.085 303.2)",
+          "oklch(86% 0.085 303.2)",
+          "oklch(95% 0.085 303.2)"
+        ]
+      },
+      "plum-border-hover": {
+        "role": "neutral",
+        "displayName": "Plum Border Hover",
+        "canonical": "#5b4078",
+        "tonalRamp": [
+          "oklch(15% 0.094 305.0)",
+          "oklch(27% 0.094 305.0)",
+          "oklch(39% 0.094 305.0)",
+          "oklch(51% 0.094 305.0)",
+          "oklch(63% 0.094 305.0)",
+          "oklch(75% 0.094 305.0)",
+          "oklch(86% 0.094 305.0)",
+          "oklch(95% 0.094 305.0)"
+        ]
+      },
+      "plum-terminal-bar": {
+        "role": "neutral",
+        "displayName": "Plum Terminal Bar",
+        "canonical": "#1d1228",
+        "tonalRamp": [
+          "oklch(15% 0.045 305.9)",
+          "oklch(27% 0.045 305.9)",
+          "oklch(39% 0.045 305.9)",
+          "oklch(51% 0.045 305.9)",
+          "oklch(63% 0.045 305.9)",
+          "oklch(75% 0.045 305.9)",
+          "oklch(86% 0.045 305.9)",
+          "oklch(95% 0.045 305.9)"
+        ]
+      },
+      "lavender-ink-primary": {
+        "role": "neutral",
+        "displayName": "Lavender Ink Primary",
+        "canonical": "#f3edf7",
+        "tonalRamp": [
+          "oklch(15% 0.015 312.2)",
+          "oklch(27% 0.015 312.2)",
+          "oklch(39% 0.015 312.2)",
+          "oklch(51% 0.015 312.2)",
+          "oklch(63% 0.015 312.2)",
+          "oklch(75% 0.015 312.2)",
+          "oklch(86% 0.015 312.2)",
+          "oklch(95% 0.015 312.2)"
+        ]
+      },
+      "lavender-ink-muted": {
+        "role": "neutral",
+        "displayName": "Lavender Ink Muted",
+        "canonical": "#b9a7c9",
+        "tonalRamp": [
+          "oklch(15% 0.052 308.9)",
+          "oklch(27% 0.052 308.9)",
+          "oklch(39% 0.052 308.9)",
+          "oklch(51% 0.052 308.9)",
+          "oklch(63% 0.052 308.9)",
+          "oklch(75% 0.052 308.9)",
+          "oklch(86% 0.052 308.9)",
+          "oklch(95% 0.052 308.9)"
+        ]
+      },
+      "lavender-ink-legend": {
+        "role": "neutral",
+        "displayName": "Lavender Ink Legend",
+        "canonical": "#ab92c1",
+        "tonalRamp": [
+          "oklch(15% 0.073 308.7)",
+          "oklch(27% 0.073 308.7)",
+          "oklch(39% 0.073 308.7)",
+          "oklch(51% 0.073 308.7)",
+          "oklch(63% 0.073 308.7)",
+          "oklch(75% 0.073 308.7)",
+          "oklch(86% 0.073 308.7)",
+          "oklch(95% 0.073 308.7)"
+        ]
+      },
+      "cream-canvas": {
+        "role": "neutral",
+        "displayName": "Cream Canvas (Light)",
+        "canonical": "#f3efe7",
+        "tonalRamp": [
+          "oklch(15% 0.011 84.6)",
+          "oklch(27% 0.011 84.6)",
+          "oklch(39% 0.011 84.6)",
+          "oklch(51% 0.011 84.6)",
+          "oklch(63% 0.011 84.6)",
+          "oklch(75% 0.011 84.6)",
+          "oklch(86% 0.011 84.6)",
+          "oklch(95% 0.011 84.6)"
+        ]
+      },
+      "cream-housing": {
+        "role": "neutral",
+        "displayName": "Cream Housing (Light)",
+        "canonical": "#fbf8f3",
+        "tonalRamp": [
+          "oklch(15% 0.007 80.7)",
+          "oklch(27% 0.007 80.7)",
+          "oklch(39% 0.007 80.7)",
+          "oklch(51% 0.007 80.7)",
+          "oklch(63% 0.007 80.7)",
+          "oklch(75% 0.007 80.7)",
+          "oklch(86% 0.007 80.7)",
+          "oklch(95% 0.007 80.7)"
+        ]
+      },
+      "cream-well": {
+        "role": "neutral",
+        "displayName": "Cream Well (Light)",
+        "canonical": "#ebe4d9",
+        "tonalRamp": [
+          "oklch(15% 0.017 79.3)",
+          "oklch(27% 0.017 79.3)",
+          "oklch(39% 0.017 79.3)",
+          "oklch(51% 0.017 79.3)",
+          "oklch(63% 0.017 79.3)",
+          "oklch(75% 0.017 79.3)",
+          "oklch(86% 0.017 79.3)",
+          "oklch(95% 0.017 79.3)"
+        ]
+      },
+      "cream-keycap": {
+        "role": "neutral",
+        "displayName": "Cream Keycap (Light)",
+        "canonical": "#f7f3ec",
+        "tonalRamp": [
+          "oklch(15% 0.010 81.8)",
+          "oklch(27% 0.010 81.8)",
+          "oklch(39% 0.010 81.8)",
+          "oklch(51% 0.010 81.8)",
+          "oklch(63% 0.010 81.8)",
+          "oklch(75% 0.010 81.8)",
+          "oklch(86% 0.010 81.8)",
+          "oklch(95% 0.010 81.8)"
+        ]
+      },
+      "cream-bevel": {
+        "role": "neutral",
+        "displayName": "Cream Bevel (Light)",
+        "canonical": "#c5b9cf",
+        "tonalRamp": [
+          "oklch(15% 0.033 309.9)",
+          "oklch(27% 0.033 309.9)",
+          "oklch(39% 0.033 309.9)",
+          "oklch(51% 0.033 309.9)",
+          "oklch(63% 0.033 309.9)",
+          "oklch(75% 0.033 309.9)",
+          "oklch(86% 0.033 309.9)",
+          "oklch(95% 0.033 309.9)"
+        ]
+      },
+      "cream-border": {
+        "role": "neutral",
+        "displayName": "Cream Border (Light)",
+        "canonical": "#d5cadc",
+        "tonalRamp": [
+          "oklch(15% 0.027 312.6)",
+          "oklch(27% 0.027 312.6)",
+          "oklch(39% 0.027 312.6)",
+          "oklch(51% 0.027 312.6)",
+          "oklch(63% 0.027 312.6)",
+          "oklch(75% 0.027 312.6)",
+          "oklch(86% 0.027 312.6)",
+          "oklch(95% 0.027 312.6)"
+        ]
+      },
+      "cream-terminal-bg": {
+        "role": "neutral",
+        "displayName": "Cream Terminal Surface (Light)",
+        "canonical": "#efe9f2",
+        "tonalRamp": [
+          "oklch(15% 0.014 314.8)",
+          "oklch(27% 0.014 314.8)",
+          "oklch(39% 0.014 314.8)",
+          "oklch(51% 0.014 314.8)",
+          "oklch(63% 0.014 314.8)",
+          "oklch(75% 0.014 314.8)",
+          "oklch(86% 0.014 314.8)",
+          "oklch(95% 0.014 314.8)"
+        ]
+      },
+      "plum-ink-light": {
+        "role": "neutral",
+        "displayName": "Plum Primary Ink (Light)",
+        "canonical": "#22162e",
+        "tonalRamp": [
+          "oklch(15% 0.048 306.0)",
+          "oklch(27% 0.048 306.0)",
+          "oklch(39% 0.048 306.0)",
+          "oklch(51% 0.048 306.0)",
+          "oklch(63% 0.048 306.0)",
+          "oklch(75% 0.048 306.0)",
+          "oklch(86% 0.048 306.0)",
+          "oklch(95% 0.048 306.0)"
+        ]
+      },
+      "plum-ink-muted-light": {
+        "role": "neutral",
+        "displayName": "Plum Muted Ink (Light)",
+        "canonical": "#4b3a5e",
+        "tonalRamp": [
+          "oklch(15% 0.063 305.3)",
+          "oklch(27% 0.063 305.3)",
+          "oklch(39% 0.063 305.3)",
+          "oklch(51% 0.063 305.3)",
+          "oklch(63% 0.063 305.3)",
+          "oklch(75% 0.063 305.3)",
+          "oklch(86% 0.063 305.3)",
+          "oklch(95% 0.063 305.3)"
+        ]
+      },
+      "plum-ink-legend-light": {
+        "role": "neutral",
+        "displayName": "Plum Legend Ink (Light)",
+        "canonical": "#66507d",
+        "tonalRamp": [
+          "oklch(15% 0.075 306.1)",
+          "oklch(27% 0.075 306.1)",
+          "oklch(39% 0.075 306.1)",
+          "oklch(51% 0.075 306.1)",
+          "oklch(63% 0.075 306.1)",
+          "oklch(75% 0.075 306.1)",
+          "oklch(86% 0.075 306.1)",
+          "oklch(95% 0.075 306.1)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Primary hero identity heading (h1 in HeroBento)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles (h2 in SectionHeader and ContactFooter)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Bento card headings (h3) and BootSplash brand header label."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Summary prose, experience bullets, and project descriptions."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Keycap legends, recessed status pills, terminal streams, and tabular telemetry."
+      }
+    },
+    "shadows": [
+      {
+        "name": "housing-bevel",
+        "value": "inset 0 1px 0 rgba(243, 237, 247, 0.05), 0 6px 0 #110a18",
+        "purpose": "Standard .bento-card chassis depth over the dot-matrix deskmat."
+      },
+      {
+        "name": "keycap-bevel",
+        "value": "inset 0 1px 0 rgba(243, 237, 247, 0.09), 0 3px 0 #110a18",
+        "purpose": "Resting tactile .keycap elevation skirt."
+      },
+      {
+        "name": "keycap-pressed",
+        "value": "inset 0 1px 0 rgba(243, 237, 247, 0.05), 0 1px 0 #110a18",
+        "purpose": "Bottomed-out .keycap shadow paired with translateY(2px)."
+      },
+      {
+        "name": "recessed-well",
+        "value": "inset 0 2px 4px rgba(0, 0, 0, 0.45)",
+        "purpose": "Sunken inner cavity for status badges, icon wells, and LED trays."
+      },
+      {
+        "name": "terminal-inset",
+        "value": "inset 0 2px 6px rgba(0, 0, 0, 0.5)",
+        "purpose": "Recessed depth inside embedded Konsole and TTY terminal frames."
+      },
+      {
+        "name": "boot-console-elevated",
+        "value": "inset 0 1px 0 rgba(243, 237, 247, 0.05), 0 6px 0 #110a18, 0 22px 48px rgba(9, 5, 14, 0.65)",
+        "purpose": "Centered .boot-console floating above the full-viewport boot deskmat."
+      },
+      {
+        "name": "popover-elevated",
+        "value": "0 8px 0 #110a18, 0 14px 28px rgba(9, 5, 14, 0.65)",
+        "purpose": "Detached EmailActionPopover and floating dialog surfaces."
+      },
+      {
+        "name": "led-glow-dark",
+        "value": "0 0 6px rgba(198, 227, 209, 0.48)",
+        "purpose": "Peak Mint LED emission (--theme-led-4-glow) in Dark mode."
+      },
+      {
+        "name": "led-glow-light",
+        "value": "0 0 6px rgba(22, 104, 82, 0.25)",
+        "purpose": "Peak Deep Mint LED emission (--theme-led-4-glow) in Light mode."
+      }
+    ],
+    "motion": [
+      {
+        "name": "keycap-actuation",
+        "value": "90ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Tactile 2px switch press travel and bevel compression."
+      },
+      {
+        "name": "hypr-snap",
+        "value": "240ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Hyprland-style command runner, modal pop-in, and switch hover tracking."
+      },
+      {
+        "name": "hypr-tile-overshoot",
+        "value": "520ms cubic-bezier(0.05, 0.9, 0.1, 1.035)",
+        "purpose": "Post-boot hero bento workspace tiling reveal."
+      },
+      {
+        "name": "squash-overshoot",
+        "value": "320ms cubic-bezier(0.16, 1.28, 0.3, 1)",
+        "purpose": "Playful squash-and-stretch reveal on popovers and GPA tooltip."
+      },
+      {
+        "name": "boot-console-enter",
+        "value": "380ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "BootSplash workbench console entry translate and scale settle."
+      },
+      {
+        "name": "boot-console-exit",
+        "value": "420ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "BootSplash console subtle 1 -> 1.03 zoom-out fade into HeroBento."
+      },
+      {
+        "name": "boot-splash-fade",
+        "value": "520ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Full-screen boot deskmat dissolve after 3100ms upgrade sequence."
+      },
+      {
+        "name": "scroll-reveal",
+        "value": "420ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Section .reveal-block vertical reveal on scroll intersection."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "420px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bento Housing Card",
+      "kind": "card",
+      "refersTo": "bento-card",
+      "description": "Primary hardware chassis container with 18px radius and 6px bottom bevel lip.",
+      "html": "<article class=\"ds-bento-card\"><div class=\"ds-bento-head\"><span class=\"ds-recessed-well\">01 // CHASSIS</span></div><h3 class=\"ds-bento-title\">opspilot</h3><p class=\"ds-bento-copy\">Self-hosted Linux monitoring and deterministic root-cause triage built in Go.</p></article>",
+      "css": ".ds-bento-card { background-color: var(--theme-housing, #22162e); color: var(--theme-ink-primary, #f3edf7); border: 1px solid var(--theme-border, #3d2a54); border-radius: 18px; padding: 24px; box-shadow: inset 0 1px 0 var(--theme-housing-highlight, rgba(243, 237, 247, 0.05)), 0 6px 0 var(--theme-bevel, #110a18); transition: border-color 180ms ease, transform 180ms ease; } .ds-bento-card:hover { border-color: var(--theme-border-hover, #5b4078); } .ds-bento-head { margin-bottom: 12px; } .ds-bento-title { margin: 0 0 6px; font-family: var(--font-display, \"Space Grotesk\", sans-serif); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; } .ds-bento-copy { margin: 0; font-family: var(--font-sans, \"Plus Jakarta Sans\", sans-serif); font-size: 14px; line-height: 1.625; color: var(--theme-ink-muted, #b9a7c9); }"
+    },
+    {
+      "name": "BootSplash Workbench Console",
+      "kind": "custom",
+      "refersTo": "boot-console",
+      "description": "Centered CachyOS Konsole upgrade console with status pill and Mint-to-Butter filament.",
+      "html": "<div class=\"ds-boot-console\"><div class=\"ds-boot-bezel\"><div class=\"ds-boot-brand\"><svg viewBox=\"0 0 256 256\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M 62 92 L 80 42 L 114 88 Q 128 100 142 88 L 176 42 L 194 92 Q 212 92 212 112 L 212 176 Q 212 212 176 212 L 80 212 Q 44 212 44 176 L 44 112 Q 44 92 62 92 Z M 84 128 h 26 v 26 h -26 Z M 146 128 h 26 v 26 h -26 Z M 120 168 L 136 168 L 128 180 Z M 78 76 L 85 58 L 93 74 Z M 163 74 L 171 58 L 178 76 Z\"/></svg><span class=\"ds-boot-name\">kueno</span><span class=\"ds-boot-tty\">// tty1</span></div><div class=\"ds-recessed-well\"><span class=\"ds-dot-mint\"></span><span>PACMAN // READY</span></div></div><div class=\"ds-boot-track\"><div class=\"ds-boot-fill\"></div></div></div>",
+      "css": ".ds-boot-console { width: 100%; max-width: 610px; display: flex; flex-direction: column; gap: 12px; padding: 16px; background-color: var(--theme-housing, #22162e); color: var(--theme-ink-primary, #f3edf7); border: 1px solid var(--theme-border, #3d2a54); border-radius: 18px; box-shadow: inset 0 1px 0 var(--theme-housing-highlight, rgba(243, 237, 247, 0.05)), 0 6px 0 var(--theme-bevel, #110a18), 0 22px 48px var(--theme-popover-shadow, rgba(9, 5, 14, 0.65)); } .ds-boot-bezel { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-boot-brand { display: inline-flex; align-items: center; gap: 8px; } .ds-boot-name { font-family: var(--font-display, \"Space Grotesk\", sans-serif); font-size: 15px; font-weight: 700; letter-spacing: -0.02em; } .ds-boot-tty { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 11px; font-weight: 600; color: var(--theme-ink-legend, #ab92c1); } .ds-dot-mint { width: 6px; height: 6px; border-radius: 9999px; background: var(--theme-accent-mint-dot, #c6e3d1); } .ds-boot-track { height: 5px; border-radius: 9999px; background-color: var(--theme-well, #140c1c); border: 1px solid var(--theme-border-well, #302043); box-shadow: inset 0 2px 4px var(--theme-well-shadow, rgba(0, 0, 0, 0.45)); overflow: hidden; } .ds-boot-fill { width: 78%; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, var(--theme-accent-mint-dot, #c6e3d1), var(--theme-accent-butter-dot, #f3e6a2)); }"
+    },
+    {
+      "name": "Recessed Status Well",
+      "kind": "chip",
+      "refersTo": "recessed-well",
+      "description": "Sunken status badge or telemetry socket recessed beneath the card surface.",
+      "html": "<span class=\"ds-recessed-well\"><span class=\"ds-well-dot\"></span><span>PACMAN //</span><span class=\"ds-well-state\">READY</span></span>",
+      "css": ".ds-recessed-well { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px; background-color: var(--theme-well, #140c1c); border: 1px solid var(--theme-border-well, #302043); box-shadow: inset 0 2px 4px var(--theme-well-shadow, rgba(0, 0, 0, 0.45)); font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 11px; font-weight: 500; color: var(--theme-ink-legend, #ab92c1); } .ds-well-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: var(--theme-accent-mint-dot, #c6e3d1); } .ds-well-state { color: var(--theme-accent-mint, #c6e3d1); font-weight: 600; }"
+    },
+    {
+      "name": "Default Keycap Button",
+      "kind": "button",
+      "refersTo": "keycap-default",
+      "description": "Tactile double-shot secondary keycap button with 2px downward actuation travel.",
+      "html": "<button type=\"button\" class=\"ds-keycap-default\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8\"/></svg><span>Command Palette</span></button>",
+      "css": ".ds-keycap-default { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 10px; background-color: var(--theme-keycap, #2b1d3a); color: var(--theme-ink-primary, #f3edf7); border: 1px solid var(--theme-border-strong, #493364); box-shadow: inset 0 1px 0 var(--theme-keycap-highlight, rgba(243, 237, 247, 0.09)), 0 3px 0 var(--theme-bevel, #110a18); font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; font-weight: 500; cursor: pointer; transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 90ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease, border-color 150ms ease; } .ds-keycap-default:hover { background-color: var(--theme-keycap-hover, #342447); border-color: var(--theme-ink-legend, #ab92c1); } .ds-keycap-default:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--theme-housing-highlight, rgba(243, 237, 247, 0.05)), 0 1px 0 var(--theme-bevel, #110a18); } .ds-keycap-default:focus-visible { outline: 2px solid var(--theme-accent-mint, #c6e3d1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Mint Accent Keycap (Primary CTA)",
+      "kind": "button",
+      "refersTo": "keycap-mint",
+      "description": "High-emphasis Mint keycap used for primary navigation and conversion CTAs.",
+      "html": "<button type=\"button\" class=\"ds-keycap-mint\"><span>View Projects</span><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 7 10 10\"/><path d=\"M17 7v10H7\"/></svg></button>",
+      "css": ".ds-keycap-mint { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 10px; background-color: var(--theme-keycap-mint-bg, #c6e3d1); color: var(--theme-keycap-mint-ink, #170e1f); border: 1px solid var(--theme-keycap-mint-border, #d9efe1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 var(--theme-keycap-mint-bevel, #7fa790); font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 90ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease; } .ds-keycap-mint:hover { background-color: var(--theme-keycap-mint-hover, #d6ede0); } .ds-keycap-mint:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 var(--theme-keycap-mint-bevel, #7fa790); } .ds-keycap-mint:focus-visible { outline: 2px solid var(--theme-ink-primary, #f3edf7); outline-offset: 3px; }"
+    },
+    {
+      "name": "Butter Accent Keycap (Active Filter)",
+      "kind": "button",
+      "refersTo": "keycap-butter",
+      "description": "Active Butter keycap indicating selected category tabs in toolbox and bench filters.",
+      "html": "<button type=\"button\" aria-pressed=\"true\" class=\"ds-keycap-butter\"><span>[02]</span><span>Linux &amp; Net</span></button>",
+      "css": ".ds-keycap-butter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 10px; background-color: var(--theme-keycap-butter-bg, #f3e6a2); color: var(--theme-keycap-butter-ink, #170e1f); border: 1px solid var(--theme-keycap-butter-border, #faf2c8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 var(--theme-keycap-butter-bevel, #9f925a); font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 90ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease; } .ds-keycap-butter:hover { background-color: var(--theme-keycap-butter-hover, #f7eeb8); } .ds-keycap-butter:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 var(--theme-keycap-butter-bevel, #9f925a); } .ds-keycap-butter:focus-visible { outline: 2px solid var(--theme-ink-primary, #f3edf7); outline-offset: 3px; }"
+    },
+    {
+      "name": "Konsole / TTY Terminal Window",
+      "kind": "custom",
+      "refersTo": "terminal-window",
+      "description": "Embedded Linux terminal frame with Pink/Butter/Mint titlebar dots and recessed body.",
+      "html": "<div class=\"ds-terminal-window\"><div class=\"ds-terminal-bar\"><div class=\"ds-terminal-dots\"><span class=\"ds-dot-pink\"></span><span class=\"ds-dot-butter\"></span><span class=\"ds-dot-mint\"></span></div><span class=\"ds-terminal-label\">konsole · fish · ~/kueno</span></div><div class=\"ds-terminal-body\"><div class=\"ds-terminal-cmd\"><span class=\"ds-cmd-host\">kueno@cachyos</span> <span class=\"ds-cmd-arrow\">❯</span> <span>sudo pacman -Syu</span></div><div class=\"ds-terminal-row\"><span>(4/4) kueno-session</span><span class=\"ds-cmd-done\">[------------] 100%</span></div></div></div>",
+      "css": ".ds-terminal-window { overflow: hidden; border-radius: 14px; border: 1px solid var(--theme-terminal-border, #3d2a54); background-color: var(--theme-terminal-bg, #170e1f); box-shadow: inset 0 2px 6px var(--theme-terminal-shadow, rgba(0, 0, 0, 0.5)); font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; color: var(--theme-ink-primary, #f3edf7); } .ds-terminal-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--theme-border-well, #302043); background-color: var(--theme-terminal-bar, #1d1228); color: var(--theme-ink-legend, #ab92c1); font-size: 11px; } .ds-terminal-dots { display: flex; align-items: center; gap: 6px; } .ds-dot-pink, .ds-dot-butter, .ds-dot-mint { width: 8px; height: 8px; border-radius: 9999px; opacity: 0.85; } .ds-dot-pink { background-color: var(--theme-accent-pink-dot, #eed2df); } .ds-dot-butter { background-color: var(--theme-accent-butter-dot, #f3e6a2); } .ds-dot-mint { background-color: var(--theme-accent-mint-dot, #c6e3d1); } .ds-terminal-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; } .ds-terminal-cmd { font-weight: 600; } .ds-cmd-host { color: var(--theme-accent-sky, #cfe0f2); } .ds-cmd-arrow, .ds-cmd-done { color: var(--theme-accent-mint, #c6e3d1); } .ds-terminal-row { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Command Palette Prompt Input",
+      "kind": "input",
+      "refersTo": "input-terminal",
+      "description": "CLI search and command input embedded inside ~/cmd.tty.",
+      "html": "<label class=\"ds-input-terminal\"><span class=\"ds-input-prompt\">&gt;</span><input type=\"text\" class=\"ds-input-field\" placeholder=\"Search sections or run whoami, status, ping...\" /></label>",
+      "css": ".ds-input-terminal { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background-color: var(--theme-terminal-bg, #170e1f); border: 1px solid var(--theme-border, #3d2a54); border-radius: 10px; font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 14px; } .ds-input-terminal:focus-within { border-color: var(--theme-accent-mint-border, rgba(198, 227, 209, 0.4)); outline: 2px solid var(--theme-accent-mint, #c6e3d1); outline-offset: 2px; } .ds-input-prompt { font-weight: 600; color: var(--theme-accent-mint, #c6e3d1); } .ds-input-field { width: 100%; border: none; background: transparent; color: var(--theme-ink-primary, #f3edf7); font-family: inherit; font-size: 13px; outline: none; } .ds-input-field::placeholder { color: var(--theme-ink-legend, #ab92c1); }"
+    },
+    {
+      "name": "Vertical Switch Rail Navigation",
+      "kind": "nav",
+      "refersTo": "switch-rail",
+      "description": "Right-edge vertical keycap rail with active spring stabilizer and Mint-to-Butter LED track.",
+      "html": "<nav class=\"ds-switch-rail\" aria-label=\"Primary navigation\"><a href=\"#hero\" class=\"ds-switch-key ds-switch-active\" aria-label=\"Overview\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></a><a href=\"#projects\" class=\"ds-switch-key\" aria-label=\"Projects\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/></svg></a><div class=\"ds-rail-led\"><div class=\"ds-rail-led-fill\"></div></div></nav>",
+      "css": ".ds-switch-rail { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 7px 5px 5px; border-radius: 16px; background-color: var(--theme-well, #140c1c); border: 1px solid var(--theme-border-well, #302043); box-shadow: inset 0 2px 5px var(--theme-well-shadow, rgba(0, 0, 0, 0.45)), 0 8px 24px var(--theme-popover-shadow, rgba(9, 5, 14, 0.65)); } .ds-switch-key { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 11px; color: var(--theme-ink-muted, #b9a7c9); text-decoration: none; transition: background-color 150ms ease, color 150ms ease, transform 120ms ease; } .ds-switch-key:hover { background-color: var(--theme-keycap, #2b1d3a); color: var(--theme-ink-primary, #f3edf7); } .ds-switch-key:active { transform: translateY(1.5px) scale(0.95); } .ds-switch-key:focus-visible { outline: 2px solid var(--theme-accent-mint, #c6e3d1); outline-offset: -2px; } .ds-switch-active { background-color: var(--theme-keycap-active, #36254a); border: 1px solid var(--theme-border-hover, #5b4078); color: var(--theme-accent-butter, #f3e6a2); box-shadow: inset 0 1px 0 var(--theme-keycap-highlight, rgba(243, 237, 247, 0.09)), 0 2px 0 var(--theme-bevel, #110a18); } .ds-rail-led { position: absolute; top: 10px; bottom: 10px; right: 2px; width: 2px; border-radius: 9999px; background-color: var(--theme-border-well, #302043); overflow: hidden; } .ds-rail-led-fill { width: 100%; height: 55%; border-radius: 9999px; background: linear-gradient(180deg, var(--theme-accent-mint-dot, #c6e3d1) 0%, var(--theme-accent-butter-dot, #f3e6a2) 100%); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Custom Mechanical Workbench",
+    "overview": "This system translates a lived-in Linux desk setup and custom 65% mechanical keyboard bench directly into web UI. Every card sits like an anodized board housing on a `20px` dot-matrix deskmat (`#170e1f` in Dark mode, `#f3efe7` in Light mode), with interactive actions sculpted as double-shot keycaps that compress downward (`2px` Y-travel) against a solid lower bevel lip, recessed wells that sink status indicators and LED matrices into the chassis, and embedded Konsole and TTY terminal windows for boot diagnostics, command-palette execution, and the interactive `CAT.EXE` companion.\n\nDepth is physical and axial rather than blurry or decorative. Surfaces step strictly along the vertical plane through nested border contrast, top-edge specular highlights, recessed inner shadows, and solid downward Y-axis skirts (`6px` on housings, `3px` on keycaps). The four pastel hardware accents—Mint (`#c6e3d1`), Butter (`#f3e6a2`), Pink (`#eed2df`), and Sky (`#cfe0f2`)—provide semantic keycap legends and LED filament telemetry in Dark mode, and shift to high-contrast ink equivalents in Light mode so legibility holds across both polarities.\n\nConfirmed rejections: generic glossy SaaS cards with soft ambient elevation at rest, ungrounded `#050506` neutral black splash screens disconnected from the deskmat, and stretching or recoloring the geometric Tuxedo Head mark outside its brand palette. Motion mirrors Linux tiling window managers and mechanical switches: crisp spring-damped reveals (`380ms–520ms` cubic-bezier curves), directional radial View Transitions for theme switching, and immediate bypasses when reduced motion is preferred.",
+    "keyCharacteristics": [
+      "Tactile keyboard chassis hierarchy: dot-matrix deskmat canvas, stepped bento housings, sunken recessed wells, and pressable double-shot keycaps.",
+      "Dual-polarity Plum Dark (`#170e1f`) and Warm Cream Light (`#f3efe7`) theme parity established before first paint.",
+      "Three-voice technical typography pairing geometric Space Grotesk display headings, Plus Jakarta Sans prose, and JetBrains Mono hardware and terminal legends.",
+      "Embedded Linux terminal surfaces (`BootSplash` `konsole · fish · ~/kueno`, `~/cmd.tty`, `~/cat.tty`) with consistent traffic-light dots and Mint-to-Butter LED progress filaments.",
+      "Deterministic reduced-motion fallbacks that disable animations and skip timed boot gating while preserving full layout contrast."
+    ],
+    "rules": [
+      {
+        "name": "The Polarity-Safe Accent Rule",
+        "body": "Pastel hexes (`#c6e3d1`, `#f3e6a2`, `#eed2df`, `#cfe0f2`) serve as foreground accents only on dark plum surfaces; Light mode must swap to the dark ink accent tokens (`#166852`, `#725209`, `#873258`, `#2d5582`) rather than rendering low-contrast pastels on `#fbf8f3` or `#f3efe7`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme-Aware Deskmat Rule",
+        "body": "Startup and overlay surfaces (including `BootSplash` and pre-hydration critical styles in `index.html`) must bind directly to the active canvas (`#170e1f` dark / `#f3efe7` light) and `20px` dot-grid tokens, never an isolated neutral black backdrop.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tuxedo Mark Legibility Rule",
+        "body": "The geometric Tuxedo Head mark inherits `currentColor` (light ink `#f3edf7` on dark surfaces, dark ink `#170e1f` or `#22162e` on light surfaces) and must never be placed on busy imagery without a solid tile or recolored outside the five brand tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Numeric counters, GPAs, percentage progress (`Total (x/4)`, `pct%`), dates, and sound-test durations must apply tabular figures (`tabular-nums`) in `JetBrains Mono` so dynamic updates never jitter horizontal layout.",
+        "section": "typography"
+      },
+      {
+        "name": "The Monospace Boundary Rule",
+        "body": "Reserve `JetBrains Mono` for interactive keycaps, terminal windows, timestamps, status pills, and technical tags; never set multi-sentence narrative descriptions in monospace.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bento Gutter Rhythm Rule",
+        "body": "Adjacent bento cards across every grid share a consistent `16px` gutter and `20px` mobile / `24px` desktop (`28px` in the hero identity card) interior padding.",
+        "section": "layout"
+      },
+      {
+        "name": "The Switch-Rail Clearance Rule",
+        "body": "On viewports between `768px` and `1279px` where the fixed right-edge vertical switch rail is visible, main content containers must reserve `80px` right padding to prevent rail overlap.",
+        "section": "layout"
+      },
+      {
+        "name": "The Bevel-Over-Blur Rule",
+        "body": "Resting cards and keycaps establish depth exclusively with `1px` top specular inset highlights and solid Y-axis bevel shadows (`6px` housing, `3px` keycap); multi-pixel blurred drop shadows appear only on floating modals, popovers, tooltips, the floating switch rail, and the centered boot console.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Mechanical Travel Rule",
+        "body": "Actuating any keycap translates downward strictly along the Y axis (`translateY(2px)`) while subtracting `2px` from its bottom bevel shadow (`3px` to `1px`) in `90ms cubic-bezier(0.2, 0.8, 0.2, 1)`, keeping the visual bottom edge planted like a real switch stem.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Concentric Nesting Rule",
+        "body": "Child containers nested inside an `18px` bento housing must step down in corner radius (`16px` or `14px` for terminal panes and trays, `12px` for icon sockets, `10px` for keycaps, `6px`–`8px` for badges) so borders never appear tighter outside than inside.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Clean Silhouette Rule",
+        "body": "Never clip, stretch, drop-shadow, rotate, or outline the `kueno` Tuxedo Head SVG mark, and always keep the `kueno` wordmark lowercase without added tracking.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do use bento card housings (`18px` radius, `1px` perimeter stroke, `6px` solid bottom bevel) for primary content modules and recessed wells (`inset 0 2px 4px` inner shadow) for sunken status badges, icon sockets, and LED trays.",
+      "Do keep all theme-reactive colors bound to `--theme-*` CSS custom properties so both Dark (`#170e1f`) and Light (`#f3efe7`) polarities render faithfully from first paint.",
+      "Do match keycap height to accessible touch targets (`44px` minimum height on mobile, `36px–40px` on desktop) and pair active presses with `2px` downward Y-travel and bevel compression (`3px` to `1px`).",
+      "Do drive embedded terminal windows (`BootSplash`, `TuxedoCatWidget`, `CommandPalette`) with the shared terminal background, titlebar, footer, and border tokens plus the three `8px–10px` Pink/Butter/Mint window dots.",
+      "Do wrap dynamic progress tracks (boot filament, scroll rail filament, sound-test progress bar) in Mint-to-Butter gradients and disable or bypass animations under `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "Don't introduce blurred ambient drop shadows onto resting grid cards or keycaps; reserve blurred elevation shadows for floating modals, popovers, tooltips, the vertical switch rail, and the centered boot console.",
+      "Don't render pastel dark-mode hexes (`#c6e3d1`, `#f3e6a2`, `#eed2df`, `#cfe0f2`) as text or dots on Light surfaces (`#fbf8f3`, `#f3efe7`); always resolve through `--theme-accent-*` semantic tokens so Light mode switches to high-contrast dark inks.",
+      "Don't isolate full-screen states (such as startup splash or modal overlays) onto neutral `#050506` or pure `#000000` canvases detached from the `20px` dot-matrix deskmat.",
+      "Don't place the full inner-ear-hole master Tuxedo Head SVG inside slots smaller than `32px` on new surfaces—use `kueno-symbol-small.svg` below `32px`, keep the `kueno` wordmark lowercase, and never add gradients, drop shadows, or unapproved colors to the mark.",
+      "Don't set multi-sentence narrative copy in `JetBrains Mono` or replace `Space Grotesk` and `Plus Jakarta Sans` with system fallback display faces."
+    ]
+  }
+}

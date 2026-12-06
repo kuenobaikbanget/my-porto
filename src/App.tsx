@@ -10,6 +10,7 @@ import { Navbar } from './components/Navbar';
 import { ProjectsBento } from './components/ProjectsBento';
 import { loadProjectSpecModal } from './components/projectSpecModalLoader';
 import { TechStackBento } from './components/TechStackBento';
+import { useIntro } from './context/useIntro';
 import type { ProjectItem } from './data/projects';
 
 const CommandPalette = lazy(() =>
@@ -21,6 +22,7 @@ const ProjectSpecModal = lazy(() =>
 );
 
 function App() {
+  const { isBooting } = useIntro();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [hasMountedPalette, setHasMountedPalette] = useState(false);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
@@ -59,7 +61,11 @@ function App() {
   return (
     <>
       <BootSplash />
-      <div className="relative min-h-screen text-[var(--theme-ink-primary)]">
+      <div
+        inert={isBooting || undefined}
+        aria-hidden={isBooting || undefined}
+        className="relative min-h-screen text-[var(--theme-ink-primary)]"
+      >
         <LedDotMatrixBackground />
         <a
           href="#main-content"
