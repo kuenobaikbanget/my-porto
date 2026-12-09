@@ -94,9 +94,9 @@ const GRID_STEP = 20;
 const GRID_OFFSET = 10; // radial-gradient(50% 50%) centers each 20x20 dot at (10, 10)
 const PROXIMITY_RADIUS = 148;
 const PROXIMITY_RADIUS_SQ = PROXIMITY_RADIUS * PROXIMITY_RADIUS;
-const RIPPLE_SPEED_PX_PER_MS = 0.36;
-const RIPPLE_DURATION_MS = 1050;
-const RIPPLE_BAND_PX = 38;
+const RIPPLE_SPEED_PX_PER_MS = 0.45;
+const RIPPLE_BAND_PX = 40;
+const MAX_RIPPLES = 10;
 const AMBIENT_CYCLE_MS = 10500;
 const AMBIENT_SWEEP_MS = 4600;
 const AMBIENT_TAIL_MS = 850;
@@ -109,6 +109,9 @@ const DOT_POOL_LIMIT = 1024;
 interface DotEnergy {
   energy: number;
   ripple: number;
+  spark: number;
+  frameWave: number;
+  waveHits: number;
 }
 
 interface RippleWave {
@@ -174,21 +177,60 @@ export const LedDotMatrixBackground: FC = () => {
     let lastMotionAt = lastFrameTime;
     let hadDrawnDots = false;
 
-    const upsertDot = (col: number, row: number, energy: number, ripple: number) => {
+    const acquireDot = (col: number, row: number): DotEnergy => {
       const key = packGridKey(col, row);
       const existing = dots.get(key);
-      if (existing) {
-        if (energy > existing.energy) existing.energy = energy;
-        if (ripple > existing.ripple) existing.ripple = ripple;
-        return;
-      }
+      if (existing) return existing;
+
       const recycled = dotPool.pop();
       if (recycled) {
-        recycled.energy = energy;
-        recycled.ripple = ripple;
+        recycled.energy = 0;
+        recycled.ripple = 0;
+        recycled.spark = 0;
+        recycled.frameWave = 0;
+        recycled.waveHits = 0;
         dots.set(key, recycled);
-      } else {
-        dots.set(key, { energy, ripple });
+        return recycled;
+      }
+
+      const fresh: DotEnergy = {
+        energy: 0,
+        ripple: 0,
+        spark: 0,
+        frameWave: 0,
+        waveHits: 0,
+      };
+      dots.set(key, fresh);
+      return fresh;
+    };
+
+    const upsertProximityDot = (col: number, row: number, energy: number) => {
+      const dot = acquireDot(col, row);
+      if (energy > dot.energy) dot.energy = energy;
+    };
+
+    const upsertWaveDot = (col: number, row: number, energy: number, ripple: number) => {
+      const dot = acquireDot(col, row);
+      if (energy > dot.energy) dot.energy = energy;
+      if (ripple > dot.ripple) dot.ripple = ripple;
+
+      const waveAmp = Math.max(energy, ripple);
+      if (waveAmp > 0.08) {
+        if (dot.waveHits >= 1 && dot.frameWave > 0.08) {
+          const interference = Math.sqrt(dot.frameWave * waveAmp);
+          if (interference > 0.14) {
+            const sparkBoost = Math.min(1, interference * 1.3);
+            dot.energy = Math.min(1, Math.max(dot.energy, waveAmp) + interference * 0.45);
+            dot.ripple = Math.min(1, Math.max(dot.ripple, ripple) + interference * 0.65);
+            if (sparkBoost > dot.spark) {
+              dot.spark = sparkBoost;
+            }
+          }
+        }
+        dot.waveHits += 1;
+        if (waveAmp > dot.frameWave) {
+          dot.frameWave = waveAmp;
+        }
       }
     };
 
@@ -220,7 +262,7 @@ export const LedDotMatrixBackground: FC = () => {
           const energy = Math.pow(falloff, 1.65) * 0.96;
           if (energy <= 0.01) continue;
 
-          upsertDot(col, row, energy, 0);
+          upsertProximityDot(col, row, energy);
         }
       }
     };
@@ -262,7 +304,7 @@ export const LedDotMatrixBackground: FC = () => {
           const strength = (1 - delta / RIPPLE_BAND_PX) * fade * 0.92;
           if (strength <= 0.01) continue;
 
-          upsertDot(col, row, strength * 0.45, strength);
+          upsertWaveDot(col, row, strength * 0.45, strength);
         }
       }
     };
@@ -293,7 +335,7 @@ export const LedDotMatrixBackground: FC = () => {
           const energy = bell * bell * AMBIENT_PEAK;
           if (energy <= 0.015) continue;
 
-          upsertDot(col, row, energy, 0);
+          upsertWaveDot(col, row, energy, 0);
         }
       }
     };
@@ -308,10 +350,12 @@ export const LedDotMatrixBackground: FC = () => {
       }
 
       const palette = paletteRef.current;
-      const { lut, maxAlpha, haloAlpha } = palette;
+      const { lut, maxAlpha, haloAlpha, ripple: rippleRgb } = palette;
+      const sparkColor = `rgb(${rippleRgb[0]},${rippleRgb[1]},${rippleRgb[2]})`;
       ctx.clearRect(0, 0, viewportW, viewportH);
       let drewAny = false;
       let lastFillStyle = '';
+      let lastStrokeStyle = '';
 
       dots.forEach((dot, key) => {
         const col = unpackCol(key);
@@ -323,11 +367,14 @@ export const LedDotMatrixBackground: FC = () => {
           return;
         }
 
-        const total = Math.min(1, Math.max(dot.energy, dot.ripple));
+        const total = Math.min(1, Math.max(dot.energy, dot.ripple, dot.spark));
         if (total <= 0.015) return;
 
         drewAny = true;
-        const rippleMix = dot.ripple > 0.02 ? dot.ripple / (total + 0.001) : 0;
+        const rippleMix =
+          dot.ripple > 0.02 || dot.spark > 0.02
+            ? Math.max(dot.ripple, dot.spark) / (total + 0.001)
+            : 0;
         const eIdx = Math.min(ENERGY_STEPS - 1, (total * (ENERGY_STEPS - 1) + 0.5) | 0);
         const rIdx =
           rippleMix <= 0.02
@@ -340,17 +387,32 @@ export const LedDotMatrixBackground: FC = () => {
           lastFillStyle = color;
         }
 
-        if (total > 0.34) {
-          ctx.globalAlpha = (total - 0.34) * haloAlpha * 1.45;
+        if (total > 0.34 || dot.spark > 0.06) {
+          const baseHalo = Math.max(0, total - 0.34) * haloAlpha * 1.45;
+          const sparkHalo = dot.spark * haloAlpha * 1.9;
+          ctx.globalAlpha = Math.min(0.65, baseHalo + sparkHalo);
           ctx.beginPath();
-          ctx.arc(vx, vy, 3.8 + total * 2.5, 0, Math.PI * 2);
+          ctx.arc(vx, vy, 3.8 + total * 2.5 + dot.spark * 3.6, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.globalAlpha = Math.min(maxAlpha, 0.24 + total * 0.72);
+        ctx.globalAlpha = Math.min(maxAlpha, 0.24 + total * 0.72 + dot.spark * 0.16);
         ctx.beginPath();
-        ctx.arc(vx, vy, 1.05 + total * 1.45, 0, Math.PI * 2);
+        ctx.arc(vx, vy, 1.05 + total * 1.45 + dot.spark * 0.95, 0, Math.PI * 2);
         ctx.fill();
+
+        // Micro collision ping ring on colliding wave nodes
+        if (dot.spark > 0.28) {
+          if (lastStrokeStyle !== sparkColor) {
+            ctx.strokeStyle = sparkColor;
+            ctx.lineWidth = 1;
+            lastStrokeStyle = sparkColor;
+          }
+          ctx.globalAlpha = Math.min(0.68, dot.spark * 0.62);
+          ctx.beginPath();
+          ctx.arc(vx, vy, 3.6 + (1 - dot.spark) * 4.8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       });
 
       ctx.globalAlpha = 1;
@@ -364,11 +426,15 @@ export const LedDotMatrixBackground: FC = () => {
       // Exponential decay normalized to 60fps so phosphor trails feel identical on 60Hz/120Hz
       const decay = Math.pow(0.91, dt / 16.667);
       const rippleDecay = Math.pow(0.89, dt / 16.667);
+      const sparkDecay = Math.pow(0.84, dt / 16.667);
 
       dots.forEach((dot, key) => {
         dot.energy *= decay;
         dot.ripple *= rippleDecay;
-        if (dot.energy < 0.012 && dot.ripple < 0.012) {
+        dot.spark *= sparkDecay;
+        dot.frameWave = 0;
+        dot.waveHits = 0;
+        if (dot.energy < 0.012 && dot.ripple < 0.012 && dot.spark < 0.012) {
           dots.delete(key);
           if (dotPool.length < DOT_POOL_LIMIT) {
             dotPool.push(dot);
@@ -385,13 +451,19 @@ export const LedDotMatrixBackground: FC = () => {
       for (let i = ripples.length - 1; i >= 0; i--) {
         const wave = ripples[i];
         const age = now - wave.bornAt;
-        if (age >= RIPPLE_DURATION_MS) {
+        const ringRadius = age * RIPPLE_SPEED_PX_PER_MS;
+        const viewY = wave.docY - scrollY;
+        const maxDx = Math.max(wave.docX, viewportW - wave.docX);
+        const maxDy = Math.max(viewY, viewportH - viewY);
+        const maxRadius = Math.hypot(maxDx, maxDy) + RIPPLE_BAND_PX;
+
+        if (ringRadius - RIPPLE_BAND_PX > maxRadius) {
           ripples.splice(i, 1);
           continue;
         }
-        const progress = age / RIPPLE_DURATION_MS;
-        const ringRadius = age * RIPPLE_SPEED_PX_PER_MS;
-        const fade = Math.pow(1 - progress, 1.3);
+
+        const travelNorm = Math.min(1, ringRadius / Math.max(1, maxRadius));
+        const fade = 1 - travelNorm * 0.36;
         injectRippleRing(wave, ringRadius, fade, scrollY);
       }
 
@@ -502,7 +574,7 @@ export const LedDotMatrixBackground: FC = () => {
         docY: e.clientY + window.scrollY,
         bornAt: performance.now(),
       });
-      if (ripples.length > 5) {
+      if (ripples.length > MAX_RIPPLES) {
         ripples.shift();
       }
       wakeLoop(true);
