@@ -164,7 +164,7 @@ Confirmed rejections: generic glossy SaaS cards with soft ambient elevation at r
 - Tactile keyboard chassis hierarchy: dot-matrix deskmat canvas, stepped bento housings, sunken recessed wells, and pressable double-shot keycaps.
 - Dual-polarity Plum Dark (`#170e1f`) and Warm Cream Light (`#f3efe7`) theme parity established before first paint.
 - Three-voice technical typography pairing geometric Space Grotesk display headings, Plus Jakarta Sans prose, and JetBrains Mono hardware and terminal legends.
-- Embedded Linux terminal surfaces (`BootSplash` `konsole · fish · ~/kueno`, `~/cmd.tty`, `~/cat.tty`) with consistent traffic-light dots and Mint-to-Butter LED progress filaments.
+- Embedded Linux terminal surfaces (`BootSplash` `tty1 · linux · /dev/console`, `~/cmd.tty`, `~/cat.tty`) with consistent traffic-light dots and Mint-to-Butter LED progress filaments.
 - Deterministic reduced-motion fallbacks that disable animations and skip timed boot gating while preserving full layout contrast.
 
 ## Colors
@@ -290,11 +290,11 @@ Dual-surface sticky header bar and desktop right-edge vertical switch rail.
 - **Style & States:** Sticky `64px`-minimum top bar (`1px` bottom border over a translucent `backdrop-blur` backdrop) carries three keycap controls: brand lockup (`LogoMark` + `@kueno`), radial-wipe theme toggle (`Light` / `Dark` with actuation icon tilt), and `⌘K` Command Palette trigger (plus a mobile grid drawer below `768px`). At `768px+`, the fixed right-edge vertical switch rail (`16px` radius recessed dock, `5px 7px 5px 5px` padding) houses `38px × 38px` magnetic switch keys, a spring-damped active stabilizer pill with Butter LED pip, a `2px` vertical scroll filament (Mint-to-Butter gradient), and left-anchored tooltips.
 
 ### BootSplash Workbench Console
-Signature full-screen CachyOS boot console that bridges initial page load directly into the portfolio's deskmat and Hyprland tile reveal.
+Signature full-screen kernel-init console that bridges initial page load directly into the portfolio's deskmat and Hyprland tile reveal.
 - **Shell & Placement:** Centered `610px`-max bento console (`14px–16px` padding, `12px` vertical gap) floating over the `20px` dot-matrix deskmat with a subtle radial Mint/Butter spotlight. Enters in `380ms cubic-bezier(0.16, 1, 0.3, 1)`, streams for `3100ms`, and exits via a `420ms` `1 -> 1.03` scale dissolve and `520ms` backdrop fade into the hero reveal. Skips immediately when reduced motion is preferred, on deep links, or on repeat in-tab visits.
-- **Header & Status Bezel:** Left side pairs `LogoMark` (`20px`) + lowercase `kueno` (`15px` bold `Space Grotesk`) + `// tty1`; right side renders a recessed status pill (`PACMAN // BOOT` -> `PACMAN // SYNC` -> `PACMAN // -SYU` -> `PACMAN // READY`) with a pulsing `6px` dot shifting from Butter to steady Mint on completion.
-- **Konsole Terminal Window:** Embedded `14px`-radius terminal pane with a `32px`-tall titlebar (`konsole · fish · ~/kueno` + three `8px` Pink/Butter/Mint window dots) streaming `sudo pacman -Syu`, database sync, four `ILoveCandy` `[---C o o]` package progress rows (`libbraincell`, `tuxedo-cat-kmod`, `sleep-debt-scheduler`, `kueno-session`), and `Running post-transaction hooks... done` beneath a dashed horizontal divider.
-- **Footer Filament:** `Total (x/4)` tabular counter flanking a `5px`-tall recessed pill track filled by a Mint-to-Butter gradient bar, paired with a live status line and `cachyos · wayland` tag.
+- **Header & Status Bezel:** Left side pairs `LogoMark` (`20px`) + lowercase `kueno` (`15px` bold `Space Grotesk`) + `// tty1`; right side renders a recessed status pill (`KERNEL // POST` -> `KERNEL // BOOT` -> `INIT // START` -> `SESSION // READY`) with a pulsing `6px` dot shifting from Butter to steady Mint on completion.
+- **TTY Boot Log:** Embedded `14px`-radius terminal pane with a `32px`-tall titlebar (three `8px` Pink/Butter/Mint window dots, title `tty1 · linux · /dev/console` then `tty1 · systemd · graphical.target`). A fixed-height log scrolls kernel `dmesg` stamps into systemd `[  OK  ]` lines for `/sbin/init`, KWin Wayland, Plasma, Krohnkite, and `graphical.target`, with a Mint block cursor on the live line.
+- **Footer Filament:** `boot (x/13)` tabular counter flanking a `5px`-tall recessed pill track filled by a Mint-to-Butter gradient bar, paired with a live status line and a tag that shifts from `linux-cachyos · tty1` to `plasma · wayland`.
 
 ### Interactive Terminal & LED Matrix
 Signature workbench widgets embedded inside the hero and activity sections.
