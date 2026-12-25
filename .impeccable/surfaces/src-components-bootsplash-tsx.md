@@ -8,7 +8,7 @@ related_targets: ["src/index.css","index.html"]
 # Surface Brief: BootSplash
 
 - **Scope & visitor mode:** Entry boot splash (`src/components/BootSplash.tsx`, `src/index.css`, `index.html`); **Experience** mode — immediately places visitors into Akbar (`kueno`)’s lived-in CachyOS Linux workbench before revealing `HeroBento`.
-- **Audience, job & constraints:** Recruiters, engineering leads, and fellow developers arriving at `kueno.web.id`. Auto-advances smoothly on timer (~3.1s + ~520ms exit fade) with zero required key press; skips automatically under `prefers-reduced-motion: reduce`, deep hashes (`#projects`, etc.), or repeat in-tab visits; preserves both `dark` (`#170e1f`) and `light` (`#f3efe7`) themes from pixel zero.
+- **Audience, job & constraints:** Recruiters, engineering leads, and fellow developers arriving at `kueno.id`. Auto-advances smoothly on timer (~3.1s + ~520ms exit fade) with zero required key press; skips automatically under `prefers-reduced-motion: reduce`, deep hashes (`#projects`, etc.), or repeat in-tab visits; preserves both `dark` (`#170e1f`) and `light` (`#f3efe7`) themes from pixel zero.
 - **Confirmed refinements:** Single-pane `konsole` terminal running `sudo pacman -Syu` (`ILoveCandy` bars, no `CAT.EXE` panel inside boot splash so the cat stays fresh in `HeroBento`), deadpan package names (`libbraincell`, `tuxedo-cat-kmod`, `sleep-debt-scheduler`, `kueno-session`), and automatic timer handoff (no manual `Enter` gate).
 
 ## Direction contract

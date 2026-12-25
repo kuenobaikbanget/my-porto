@@ -1,8 +1,8 @@
-# robots.txt for https://kueno.web.id/
+# robots.txt for https://kueno.id/
 # Portfolio of Akbar Dwi Maulana (kueno)
 # LLM-friendly structured summaries:
-#   - https://kueno.web.id/llms.txt
-#   - https://kueno.web.id/llms-full.txt
+#   - https://kueno.id/llms.txt
+#   - https://kueno.id/llms-full.txt
 
 # Standard Search Engine Crawlers
 User-agent: Googlebot
@@ -97,4 +97,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://kueno.web.id/sitemap.xml
+Sitemap: https://kueno.id/sitemap.xml
