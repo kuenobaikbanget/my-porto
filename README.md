@@ -7,7 +7,7 @@
 
 ## Overview
 
-Personal portfolio for **Akbar Dwi Maulana** ([kueno.web.id](https://kueno.web.id/)) — 3rd-year Information Systems student at UPN "Veteran" Jakarta focusing on IoT, embedded hardware, Linux systems, networking, and practical software.
+Personal portfolio for **Akbar Dwi Maulana** ([kueno.id](https://kueno.id/)) — 3rd-year Information Systems student at UPN "Veteran" Jakarta focusing on IoT, embedded hardware, Linux systems, networking, and practical software.
 
 - **Hero & Tuxedo Desk Companion:** Recruiter-ready summary, interactive email action popover, and a sleepy tuxedo cat widget.
 - **Featured Projects:** `opspilot`, `FinNote`, and `Aero FIK Project — KSM Robotika`.

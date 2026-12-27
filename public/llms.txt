@@ -12,7 +12,7 @@ Akbar Dwi Maulana (online handle **kueno** / **@kuenobaikbanget**) is an Indones
 - **Core Focus Areas:** IoT & Embedded, Linux & Networking, Web & Mobile
 - **Current Status:** IT Support Intern @ PT Kalapa Technology Putera · Open to Ops/IoT
 - **Location:** Banten / Jakarta, Indonesia
-- **Canonical Website:** [https://kueno.web.id/](https://kueno.web.id/)
+- **Canonical Website:** [https://kueno.id/](https://kueno.id/)
 
 ## Education & Credentials
 
@@ -56,7 +56,7 @@ Akbar Dwi Maulana (online handle **kueno** / **@kuenobaikbanget**) is an Indones
 
 ## Contact & Social Links
 
-- [Portfolio Website](https://kueno.web.id/): Main interactive portfolio with project spec sheets, GitHub LED activity matrix, and terminal command palette.
+- [Portfolio Website](https://kueno.id/): Main interactive portfolio with project spec sheets, GitHub LED activity matrix, and terminal command palette.
 - [Email — akbardwi373@gmail.com](mailto:akbardwi373@gmail.com): Direct contact for internships, Linux/networking ops, IoT prototyping, and software engineering roles.
 - [GitHub — @kuenobaikbanget](https://github.com/kuenobaikbanget): Open-source repositories, systems tooling, and Android projects.
 - [LinkedIn — Akbar Dwi Maulana](https://linkedin.com/in/akbardwimaulana): Professional profile and work history.
@@ -64,5 +64,5 @@ Akbar Dwi Maulana (online handle **kueno** / **@kuenobaikbanget**) is an Indones
 
 ## Optional
 
-- [Full Portfolio Context (llms-full.txt)](https://kueno.web.id/llms-full.txt): Unabridged portfolio reference including full project problem statements, system architecture breakdowns, key highlights, and complete skill legends.
-- [XML Sitemap](https://kueno.web.id/sitemap.xml): Canonical URL index for search crawlers.
+- [Full Portfolio Context (llms-full.txt)](https://kueno.id/llms-full.txt): Unabridged portfolio reference including full project problem statements, system architecture breakdowns, key highlights, and complete skill legends.
+- [XML Sitemap](https://kueno.id/sitemap.xml): Canonical URL index for search crawlers.

@@ -1,6 +1,6 @@
 # Akbar Dwi Maulana (kueno) — Full Portfolio Context
 
-> Complete machine-readable reference for Akbar Dwi Maulana (`kueno` / `@kuenobaikbanget`), sourced directly from the canonical portfolio at https://kueno.web.id/.
+> Complete machine-readable reference for Akbar Dwi Maulana (`kueno` / `@kuenobaikbanget`), sourced directly from the canonical portfolio at https://kueno.id/.
 
 ---
 
@@ -12,7 +12,7 @@
 - **Current Role & Availability:** IT Support Intern @ PT Kalapa · Open to Ops/IoT (open to internships, Linux/networking ops, IoT prototyping, and practical software engineering roles)
 - **Location:** Banten / Jakarta, Indonesia
 - **Email:** akbardwi373@gmail.com
-- **Canonical URL:** https://kueno.web.id/
+- **Canonical URL:** https://kueno.id/
 - **Focus Areas:** IoT & Embedded · Linux & Networking · Web & Mobile
 
 ### Bio
@@ -164,8 +164,8 @@ Undergraduate Information Systems student at UPN "Veteran" Jakarta focused on pr
 
 ## 7. Contact & Profiles
 
-- **Website:** https://kueno.web.id/
-- **Concise LLM Index:** https://kueno.web.id/llms.txt
+- **Website:** https://kueno.id/
+- **Concise LLM Index:** https://kueno.id/llms.txt
 - **Email:** mailto:akbardwi373@gmail.com
 - **GitHub:** https://github.com/kuenobaikbanget
 - **LinkedIn:** https://linkedin.com/in/akbardwimaulana

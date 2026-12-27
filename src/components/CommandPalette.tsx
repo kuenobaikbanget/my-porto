@@ -186,13 +186,13 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
 
       if (cmd === 'ping') {
         setTerminalOutput({
-          command: 'ping -c 3 kueno.web.id',
+          command: 'ping -c 3 kueno.id',
           tone: 'mint',
           lines: [
-            'PING kueno.web.id (kuenobaikbanget): 56 data bytes',
-            '64 bytes from kueno.web.id: icmp_seq=0 ttl=64 time=11.4 ms',
-            '64 bytes from kueno.web.id: icmp_seq=1 ttl=64 time=12.1 ms',
-            '64 bytes from kueno.web.id: icmp_seq=2 ttl=64 time=10.8 ms',
+            'PING kueno.id (kuenobaikbanget): 56 data bytes',
+            '64 bytes from kueno.id: icmp_seq=0 ttl=64 time=11.4 ms',
+            '64 bytes from kueno.id: icmp_seq=1 ttl=64 time=12.1 ms',
+            '64 bytes from kueno.id: icmp_seq=2 ttl=64 time=10.8 ms',
             '--- 3 packets transmitted, 3 received, 0.0% packet loss ---',
           ],
         });
@@ -222,7 +222,7 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
             'Available terminal commands:',
             '  whoami   identity, academic track & focus areas',
             '  status   academic standing, KSM Robotics & internship role',
-            '  ping     latency check to kueno.web.id',
+            '  ping     latency check to kueno.id',
             '  cat      inspect the deskmat tuxedo cat process',
             '  theme    toggle Dark <-> Light theme',
             '  clear    clear terminal output',

@@ -12,7 +12,7 @@ Recruiters, engineering leads, and fellow builders evaluating Akbar Dwi Maulana 
 
 ## Product Purpose
 
-Personal engineering portfolio (`kueno.web.id`) that introduces Akbar Dwi Maulana's work across IoT/embedded systems, Linux & network administration, and practical software (`opspilot`, `FinNote`, `Aero FIK Project`) while reflecting hands-on hardware and Linux desktop craft.
+Personal engineering portfolio (`kueno.id`) that introduces Akbar Dwi Maulana's work across IoT/embedded systems, Linux & network administration, and practical software (`opspilot`, `FinNote`, `Aero FIK Project`) while reflecting hands-on hardware and Linux desktop craft.
 
 ## Positioning
 
@@ -20,7 +20,7 @@ Combines verifiable student/intern infrastructure and hardware projects with a l
 
 ## Operating Context
 
-- Single-page React + Vite + TypeScript + Tailwind CSS portfolio deployed at `https://kueno.web.id/`.
+- Single-page React + Vite + TypeScript + Tailwind CSS portfolio deployed at `https://kueno.id/`.
 - Opens with an entry/boot splash screen (`BootSplash`) before revealing the main portfolio (`HeroBento` -> `ActivityStatusBento` -> `ProjectsBento` -> `ExperienceBento` -> `TechStackBento` -> `HobbiesBento` -> `ContactFooter`).
 - Existing `index.html` script sets initial theme (`dark` / `light` via `localStorage['kueno-theme']`), skips the boot splash when deep-linked (`#projects`, etc.) or `prefers-reduced-motion: reduce`, and coordinates the reveal transition via `IntroContext` (`boot` -> `reveal` -> `done`).
 
